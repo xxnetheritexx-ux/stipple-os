@@ -1,0 +1,9 @@
+[Desktop Entry]
+DefaultProfile=Stipple.profile
+
+[MainWindow]
+MenuBar=Disabled
+
+[FileLocation]
+scrollbackUseCacheLocation=true
+scrollbackUseSystemLocation=false

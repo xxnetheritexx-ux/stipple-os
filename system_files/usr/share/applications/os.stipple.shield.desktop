@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Shield
+Comment=Security and updates at a glance
+Exec=stipple shield
+Icon=stipple-shield
+Terminal=false
+StartupNotify=true
+Categories=System;Settings;
+Keywords=security;virus;firewall;update;encryption;

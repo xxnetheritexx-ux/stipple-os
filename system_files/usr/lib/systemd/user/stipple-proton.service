@@ -1,0 +1,10 @@
+[Unit]
+Description=Download or renew Proton for Windows apps
+ConditionUser=!root
+ConditionPathExists=!/run/ostree-live
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/stipple windows prepare --update
+Nice=15
+IOSchedulingClass=idle

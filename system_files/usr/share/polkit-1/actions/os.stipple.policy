@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Stipple</vendor>
+  <icon_name>stipple-logo</icon_name>
+  <action id="os.stipple.boot-once">
+    <description>Restart into another system once</description>
+    <message>Stipple wants to start another system the next time</message>
+    <defaults><allow_any>auth_admin</allow_any><allow_inactive>auth_admin</allow_inactive><allow_active>yes</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/stipple/boot-once</annotate>
+  </action>
+  <action id="os.stipple.windows-games">
+    <description>Show the Steam games on this computer's Windows drives</description>
+    <message>Stipple wants to look for Steam games on the Windows drives of this computer</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>yes</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/stipple/windows-games</annotate>
+  </action>
+  <action id="os.stipple.boot-setup">
+    <description>Change the start menu of the computer</description>
+    <message>Your password is needed to change how the computer starts</message>
+    <defaults><allow_any>auth_admin</allow_any><allow_inactive>auth_admin</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/stipple/boot-setup</annotate>
+  </action>
+  <action id="os.stipple.secure-key">
+    <description>Add the system's key to Secure Boot</description>
+    <message>Your password is needed to add the system's key to Secure Boot</message>
+    <defaults><allow_any>auth_admin</allow_any><allow_inactive>auth_admin</allow_inactive><allow_active>auth_admin</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/stipple/secure-key</annotate>
+  </action>
+</policyconfig>

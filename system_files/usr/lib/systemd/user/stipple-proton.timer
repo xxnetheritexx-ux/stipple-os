@@ -1,0 +1,11 @@
+[Unit]
+Description=Renew Proton for Windows apps once a week
+
+[Timer]
+OnStartupSec=4min
+OnUnitActiveSec=7d
+RandomizedDelaySec=20min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

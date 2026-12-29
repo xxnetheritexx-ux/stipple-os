@@ -1,0 +1,4 @@
+module os.stipple.shell
+singleton Run 1.0 Run.qml
+singleton Vitals 1.0 Vitals.qml
+singleton Media 1.0 Media.qml

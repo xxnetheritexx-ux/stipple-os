@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Id": "stipple",
+        "Name": "Stipple",
+        "Description": "Black panels, dot-matrix details, one red",
+        "License": "GPL-3.0",
+        "Version": "1.0",
+        "Authors": [
+            {
+                "Name": "Stipple OS"
+            }
+        ]
+    },
+    "X-Plasma-API": "5.0"
+}

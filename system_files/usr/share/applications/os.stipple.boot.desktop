@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Dual Boot
+Comment=Switch between Stipple and Windows
+Exec=stipple boot
+Icon=stipple-boot
+Terminal=false
+StartupNotify=true
+Categories=System;Settings;
+Keywords=windows;grub;boot;restart;

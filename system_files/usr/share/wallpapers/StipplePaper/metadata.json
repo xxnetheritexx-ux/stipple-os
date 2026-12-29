@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Id": "StipplePaper",
+        "Name": "Stipple Paper",
+        "License": "CC-BY-SA-4.0",
+        "Authors": [
+            {
+                "Name": "Stipple OS"
+            }
+        ]
+    }
+}

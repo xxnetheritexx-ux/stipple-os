@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Windows Apps
+Comment=Install, open and manage Windows programs
+Exec=stipple windows
+Icon=stipple-windows
+Terminal=false
+StartupNotify=true
+Categories=Utility;
+Keywords=exe;msi;proton;wine;game;

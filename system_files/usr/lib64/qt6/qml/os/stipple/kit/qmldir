@@ -1,0 +1,18 @@
+module os.stipple.kit
+singleton Theme 1.0 Theme.qml
+singleton Now 1.0 Now.qml
+Bar 1.0 Bar.qml
+Body 1.0 Body.qml
+Caps 1.0 Caps.qml
+Card 1.0 Card.qml
+DotBar 1.0 DotBar.qml
+DotMatrix 1.0 DotMatrix.qml
+DotSlider 1.0 DotSlider.qml
+Entry 1.0 Entry.qml
+Field 1.0 Field.qml
+Pill 1.0 Pill.qml
+RoundButton 1.0 RoundButton.qml
+Spinner 1.0 Spinner.qml
+TickBar 1.0 TickBar.qml
+Tile 1.0 Tile.qml
+Toggle 1.0 Toggle.qml

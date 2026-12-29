@@ -1,0 +1,6 @@
+[General]
+clipboardGroup=PostScreenshotCopyImage
+launchAction=UseLastUsedCapturemode
+
+[ImageSave]
+translatedScreenshotsFolder=Screenshots

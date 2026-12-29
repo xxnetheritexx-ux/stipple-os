@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Id": "Stipple",
+        "Name": "Stipple",
+        "License": "GPL-3.0",
+        "Version": "1.0",
+        "Authors": [
+            {
+                "Name": "Stipple OS"
+            }
+        ]
+    }
+}

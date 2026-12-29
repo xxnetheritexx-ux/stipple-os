@@ -1,0 +1,14 @@
+[Unit]
+Description=Keep the start menu up to date
+ConditionPathIsDirectory=/sys/firmware/efi
+ConditionPathIsDirectory=/boot/grub2
+RequiresMountsFor=/boot
+WantsMountsFor=/boot/efi
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/stipple/boot-setup refresh
+
+[Install]
+WantedBy=multi-user.target

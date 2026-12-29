@@ -1,0 +1,3 @@
+[General]
+Prepend=preferred://browser;org.kde.dolphin.desktop;io.github.kolunmi.Bazaar.desktop;steam.desktop;os.stipple.arcade.desktop;os.stipple.windows.desktop;os.stipple.command.desktop;os.stipple.fortnite.desktop;os.stipple.shield.desktop;systemsettings.desktop;org.kde.konsole.desktop;org.kde.spectacle.desktop;
+IgnoreDefaults=true

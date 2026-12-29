@@ -1,0 +1,20 @@
+[Icon Theme]
+Name=Stipple
+Comment=White monochrome icons with dot-matrix system apps
+Inherits=YAMIS,breeze-dark,hicolor
+Example=stipple-logo
+Directories=apps/scalable,actions/scalable
+
+[apps/scalable]
+Size=64
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Applications
+
+[actions/scalable]
+Size=64
+MinSize=32
+MaxSize=512
+Type=Scalable
+Context=Actions

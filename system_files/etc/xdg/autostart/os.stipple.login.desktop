@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Stipple
+Comment=Things to do after signing in
+Exec=/usr/bin/stipple login
+Icon=stipple-logo
+NoDisplay=true
+OnlyShowIn=KDE;

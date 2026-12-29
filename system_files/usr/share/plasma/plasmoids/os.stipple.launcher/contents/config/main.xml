@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+    <group name="General">
+        <entry name="pinnedOnce" type="Bool"><default>false</default></entry>
+        <entry name="pinned" type="StringList">
+            <default>preferred://browser,org.kde.dolphin.desktop,io.github.kolunmi.Bazaar.desktop,steam.desktop,os.stipple.arcade.desktop,os.stipple.windows.desktop,os.stipple.command.desktop,os.stipple.fortnite.desktop,os.stipple.shield.desktop,systemsettings.desktop,org.kde.konsole.desktop,org.kde.spectacle.desktop</default>
+        </entry>
+    </group>
+</kcfg>

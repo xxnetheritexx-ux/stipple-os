@@ -1,0 +1,143 @@
+# Builds the system and puts it into this repository's package registry. Every PC with Stipple gets its updates from there.
+# Runs after every change, and once a day to bring in Bazzite's own updates. If build/check.sh finds something broken, nothing is published.
+name: System
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'LICENSE', 'docs/**', 'windows/**', 'tests/**', 'disk/**', '.github/workflows/installer.yml']
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '35 9 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Build even if nothing has changed
+        type: boolean
+        default: false
+
+concurrency:
+  group: system-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+jobs:
+  # What only its owner may see would leave every PC without updates, silently, and GitHub makes new packages private.
+  # So this gets found out in the first minute, and not after the long build.
+  open:
+    name: Can every PC get it?
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      packages: write
+    steps:
+      - name: Look at it from outside
+        if: env.PUBLISH == 'true'
+        env:
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+          WHOSE: ${{ github.event.repository.owner.type == 'Organization' && 'orgs' || 'users' }}
+          PRIVATE: ${{ github.event.repository.private }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          everybody() {
+            local token; token=$(curl -fsS "https://ghcr.io/token?service=ghcr.io&scope=repository:$1:pull" 2>/dev/null | jq -r .token) || return 1
+            curl -fsS -o /dev/null -H "Authorization: Bearer $token" -H "Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json" "https://ghcr.io/v2/$1/manifests/latest" 2>/dev/null
+          }
+          closed=0
+          say() { closed=1; echo "::error title=$1::$2"; echo "- **$1** $2" >> "$GITHUB_STEP_SUMMARY"; }
+          if [[ $PRIVATE == true ]]; then say "This repository is private." "Open $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/settings, scroll to the end, Change visibility, Public."; fi
+          podman login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$TOKEN"
+          for suffix in '' -gtx; do
+            name=${REPO,,}$suffix; image=ghcr.io/${OWNER,,}/$name:latest
+            everybody "${OWNER,,}/$name" && continue
+            # the very first time there is nothing yet: something tiny holds the place, so that it can be made public right away
+            if ! skopeo inspect --no-tags "docker://$image" > /dev/null 2>&1; then
+              mkdir -p place; echo "The system comes here as soon as it is built." > place/soon.txt
+              podman build --quiet --label org.opencontainers.image.source="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --tag "$image" --file - place <<< $'FROM scratch\nCOPY soon.txt /'
+              podman push --quiet "$image"; sleep 5; everybody "${OWNER,,}/$name" && continue
+            fi
+            say "The package $name is private." "Open $GITHUB_SERVER_URL/$WHOSE/$GITHUB_REPOSITORY_OWNER/packages/container/$name/settings, scroll to the end, Change visibility, Public."
+          done
+          if [[ $closed == 1 ]]; then echo "Then run this again." | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; fi
+
+  build:
+    name: ${{ matrix.graphics }}
+    needs: open
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      packages: write
+      actions: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # GTX 16, RTX 20 and newer
+          - { graphics: nvidia-open, base: ghcr.io/ublue-os/bazzite-nvidia-open, suffix: '' }
+          # GTX 9 and 10
+          - { graphics: nvidia, base: ghcr.io/ublue-os/bazzite-nvidia, suffix: -gtx }
+    steps:
+      - name: Get the files
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Names
+        id: names
+        env:
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+          SUFFIX: ${{ matrix.suffix }}
+        run: echo "image=ghcr.io/${OWNER,,}/${REPO,,}${SUFFIX}" >> "$GITHUB_OUTPUT"
+
+      - name: Is there anything new?
+        id: news
+        env:
+          IMAGE: ${{ steps.names.outputs.image }}
+          BASE: ${{ matrix.base }}
+          FORCE: ${{ github.event_name != 'schedule' || inputs.force }}
+        run: |
+          base=$(skopeo inspect --no-tags --format '{{.Digest}}' "docker://$BASE:stable")
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          have=$(skopeo inspect --no-tags "docker://$IMAGE:latest" 2>/dev/null | jq -r '.Labels["os.stipple.base"] + " " + .Labels["org.opencontainers.image.revision"]' || true)
+          if [[ $FORCE != true && $have == "$base $GITHUB_SHA" ]]; then echo "build=false" >> "$GITHUB_OUTPUT"; echo "Nothing new since the last build." >> "$GITHUB_STEP_SUMMARY"; else echo "build=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Make room
+        if: steps.news.outputs.build == 'true'
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+
+      - name: Build
+        if: steps.news.outputs.build == 'true'
+        env:
+          IMAGE: ${{ steps.names.outputs.image }}
+          BASE: ${{ matrix.base }}
+          DIGEST: ${{ steps.news.outputs.base }}
+        run: |
+          sudo podman build --build-arg BASE_IMAGE="$BASE" --build-arg BASE_TAG=stable --build-arg IMAGE_REF="$IMAGE" \
+            --label os.stipple.base="$DIGEST" --label org.opencontainers.image.title="Stipple OS" --label org.opencontainers.image.description="Bazzite in dots" \
+            --label org.opencontainers.image.revision="$GITHUB_SHA" --label org.opencontainers.image.source="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --label org.opencontainers.image.url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --tag "$IMAGE:latest" .
+
+      - name: Publish
+        if: steps.news.outputs.build == 'true' && env.PUBLISH == 'true'
+        env:
+          IMAGE: ${{ steps.names.outputs.image }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sudo podman login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$TOKEN"
+          for tag in latest "$(date -u +%Y%m%d)"; do for try in 1 2 3; do sudo podman push "$IMAGE:latest" "$IMAGE:$tag" && break || sleep 20; [[ $try != 3 ]]; done; done
+          echo "Published as \`$IMAGE:latest\`" >> "$GITHUB_STEP_SUMMARY"
+
+      # GitHub stops the daily run after 60 days without a change to the repository. This keeps updates coming.
+      - name: Stay awake
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/system.yml/enable"

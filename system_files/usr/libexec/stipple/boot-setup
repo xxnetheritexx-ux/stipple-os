@@ -1,0 +1,10 @@
+#!/usr/bin/python3 -I
+"""Changes the start menu of this computer. Runs as root: from the Dual boot app through pkexec, after every start, and after an update."""
+import sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, "/usr/lib/stipple")
+import os
+os.environ["PATH"] = "/usr/bin:/usr/sbin"; os.environ["LC_ALL"] = "C.UTF-8"
+os.umask(0o022)
+from stipple.bootmenu import main
+sys.exit(main(sys.argv[1:]))

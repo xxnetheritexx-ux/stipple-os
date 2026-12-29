@@ -1,0 +1,3 @@
+#!/bin/sh
+# sudo calls this when there is no terminal to type the password in
+exec kdialog --title "Password" --password "${1:-Your password}"

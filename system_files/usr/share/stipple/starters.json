@@ -1,0 +1,13 @@
+[
+ {"name": "Internet and chat", "apps": [
+  {"id": "org.mozilla.firefox", "name": "Firefox"}, {"id": "com.google.Chrome", "name": "Chrome"}, {"id": "com.brave.Browser", "name": "Brave"}, {"id": "com.discordapp.Discord", "name": "Discord"},
+  {"id": "com.ktechpit.whatsie", "name": "WhatsApp", "icon": "whatsapp"}, {"id": "org.telegram.desktop", "name": "Telegram"}, {"id": "org.mozilla.Thunderbird", "name": "Thunderbird"}, {"id": "us.zoom.Zoom", "name": "Zoom"}]},
+ {"name": "Music, video and pictures", "apps": [
+  {"id": "com.spotify.Client", "name": "Spotify"}, {"id": "org.videolan.VLC", "name": "VLC"}, {"id": "com.obsproject.Studio", "name": "OBS Studio"}, {"id": "org.kde.kdenlive", "name": "Kdenlive"},
+  {"id": "org.gimp.GIMP", "name": "GIMP"}, {"id": "org.kde.krita", "name": "Krita"}, {"id": "org.blender.Blender", "name": "Blender"}, {"id": "org.audacityteam.Audacity", "name": "Audacity"}]},
+ {"name": "Work and school", "apps": [
+  {"id": "org.onlyoffice.desktopeditors", "name": "ONLYOFFICE"}, {"id": "org.libreoffice.LibreOffice", "name": "LibreOffice", "icon": "libreoffice-startcenter"}, {"id": "md.obsidian.Obsidian", "name": "Obsidian"}, {"id": "com.visualstudio.code", "name": "VS Code"},
+  {"id": "com.bitwarden.desktop", "name": "Bitwarden"}, {"id": "org.localsend.localsend_app", "name": "LocalSend"}, {"id": "com.github.IsmaelMartinez.teams_for_linux", "name": "Teams"}, {"id": "com.slack.Slack", "name": "Slack"}]},
+ {"name": "Games", "apps": [
+  {"id": "com.heroicgameslauncher.hgl", "name": "Heroic"}, {"id": "com.mojang.Minecraft", "name": "Minecraft", "icon": "minecraft"}, {"id": "org.vinegarhq.Sober", "name": "Roblox (Sober)"}, {"id": "com.parsecgaming.parsec", "name": "Parsec"}]}
+]

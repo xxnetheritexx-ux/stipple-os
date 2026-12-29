@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Arcade
+Comment=All your games, full screen
+Exec=stipple arcade
+Icon=stipple-arcade
+Terminal=false
+StartupNotify=true
+Categories=Game;
+Keywords=steam;games;library;big picture;console;
+Actions=gamemode;
+
+[Desktop Action gamemode]
+Name=Steam Big Picture
+Exec=bazzite-steam-bpm

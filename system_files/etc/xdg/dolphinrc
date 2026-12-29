@@ -1,0 +1,11 @@
+[General]
+ShowFullPathInTitlebar=false
+ShowZoomSlider=false
+RememberOpenedTabs=false
+BrowseThroughArchives=true
+
+[DetailsMode]
+PreviewSize=22
+
+[MainWindow]
+MenuBar=Disabled

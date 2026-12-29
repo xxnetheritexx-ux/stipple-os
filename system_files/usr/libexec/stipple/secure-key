@@ -1,0 +1,13 @@
+#!/usr/bin/bash
+# Asks the computer to trust the key that Bazzite's system and drivers are signed with. Runs as root, through pkexec. Takes no arguments.
+# The same steps as "ujust enroll-secure-boot-key". The computer itself asks the person again during the next start.
+export PATH=/usr/bin:/usr/sbin LC_ALL=C
+key=/etc/pki/akmods/certs/akmods-ublue.der password=universalblue
+[[ -r $key ]] || { echo "The key is missing on this system."; exit 1; }
+case $(mokutil --test-key "$key" 2>&1) in
+  *"already enrolled"*|*"enrollment request"*) exit 0 ;;
+  *"not supported"*) echo "This computer has no Secure Boot."; exit 1 ;;
+esac
+mokutil --timeout -1 >/dev/null 2>&1                                    # let the blue screen wait for the person
+printf '%s\n%s\n' "$password" "$password" | mokutil --import "$key" >/dev/null 2>&1
+[[ $(mokutil --test-key "$key" 2>&1) == *"enrollment request"* ]] || { echo "The computer did not take the key."; exit 1; }

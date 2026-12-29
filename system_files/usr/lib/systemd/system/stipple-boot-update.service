@@ -1,0 +1,23 @@
+# The system switches over to an update while the computer shuts down, as one of the very last things. Our start menu has to know the new version
+# before the next start, or it would step aside and show the original list once. What starts first stops last: so this one begins before ostree's
+# part, and does its work when everything stops.
+[Unit]
+Description=Put an update into the start menu
+DefaultDependencies=no
+ConditionPathIsDirectory=/sys/firmware/efi
+ConditionPathIsDirectory=/boot/grub2
+RequiresMountsFor=/boot /sysroot /etc
+WantsMountsFor=/boot/efi
+After=local-fs.target systemd-journal-flush.service
+Before=ostree-finalize-staged.service bootc-finalize-staged.service final.target
+Conflicts=final.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/true
+ExecStop=/usr/libexec/stipple/boot-setup updated
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target

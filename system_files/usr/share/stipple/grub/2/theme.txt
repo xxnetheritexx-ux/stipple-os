@@ -1,0 +1,41 @@
+# Stipple's start menu
+title-text: ""
+desktop-color: "#000000"
+terminal-font: "Unifont Regular 16"
+terminal-left: "8%"
+terminal-top: "8%"
+terminal-width: "84%"
+terminal-height: "84%"
++ image { left = 8%+68 top = 50%-500 width = 197 height = 47 file = "head.png" }
++ boot_menu {
+  left = 8%
+  top = 50%-400
+  width = 1280
+  height = 880
+  item_font = "Unifont Regular 16"
+  item_color = "#000000"
+  selected_item_color = "#212124"
+  icon_width = 1120
+  icon_height = 168
+  item_icon_space = 0
+  item_height = 120
+  item_padding = 48
+  item_spacing = 116
+  item_pixmap_style = "other_*.png"
+  selected_item_pixmap_style = "chosen_*.png"
+  scrollbar = false
+}
++ circular_progress {
+  id = "__timeout__"
+  left = 8%+60
+  top = 50%+488
+  width = 128
+  height = 128
+  center_bitmap = "nothing.png"
+  tick_bitmap = "tick.png"
+  num_ticks = 16
+  ticks_disappear = true
+  start_angle = -64
+}
++ image { left = 8%+244 top = 50%+528 width = 647 height = 48 file = "keys.png" }
++ image { left = 55% top = 50%-760 width = 1520 height = 1520 file = "planet.png" }

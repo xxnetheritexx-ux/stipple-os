@@ -1,0 +1,18 @@
+{
+    "KPlugin": {
+        "Id": "os.stipple.controlcenter",
+        "Name": "Control Centre",
+        "Description": "Quick settings, calendar and notifications",
+        "Icon": "preferences-system",
+        "Category": "System Information",
+        "License": "GPL-3.0",
+        "Version": "1.0",
+        "Authors": [
+            {
+                "Name": "Stipple OS"
+            }
+        ]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPackageStructure": "Plasma/Applet"
+}

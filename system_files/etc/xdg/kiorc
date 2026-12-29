@@ -1,0 +1,3 @@
+[Executable scripts]
+# A program you double-click goes to our App Installer, which says what it is and offers to run or keep it
+behaviourOnLaunch=open

@@ -1,0 +1,18 @@
+{
+    "KPlugin": {
+        "Id": "os.stipple.clock",
+        "Name": "Dot Clock",
+        "Description": "Clock card with the week",
+        "Icon": "clock",
+        "Category": "Date and Time",
+        "License": "GPL-3.0",
+        "Version": "1.0",
+        "Authors": [
+            {
+                "Name": "Stipple OS"
+            }
+        ]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPackageStructure": "Plasma/Applet"
+}

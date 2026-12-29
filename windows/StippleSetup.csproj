@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Stipple Setup for Windows. .NET Framework 4.8 is a part of Windows 10 and 11, so this is one small file and nothing has to be installed first. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Stipple</RootNamespace>
+    <AssemblyName>StippleSetup</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>data/stipple.ico</ApplicationIcon>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateAssemblyTitleAttribute>false</GenerateAssemblyTitleAttribute>
+    <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
+    <GenerateAssemblyDescriptionAttribute>false</GenerateAssemblyDescriptionAttribute>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Version>1.0.0</Version>
+    <Deterministic>true</Deterministic>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Project>OWNER/REPO</Project>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Lab)' == 'yes'"><DefineConstants>$(DefineConstants);LAB</DefineConstants></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/*.cs" />
+    <Compile Include="test/Lab.cs" Condition="'$(Lab)' == 'yes'" />
+    <AssemblyMetadata Include="Project" Value="$(Project)" />
+    <EmbeddedResource Include="data/dots.txt;data/places.txt;data/planet.png;data/stipple.ico;data/*.ttf;scripts/*.ps1" LogicalName="%(Filename)%(Extension)" />
+    <Reference Include="System.Windows.Forms" /><Reference Include="System.Drawing" /><Reference Include="System.Runtime.Serialization" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

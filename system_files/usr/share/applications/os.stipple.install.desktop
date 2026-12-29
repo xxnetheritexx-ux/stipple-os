@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=App Installer
+Comment=Install a Linux app from a file
+Exec=stipple install %f
+Icon=stipple-install
+Terminal=false
+StartupNotify=true
+Categories=System;
+Keywords=appimage;deb;rpm;install;
+MimeType=application/vnd.appimage;application/x-iso9660-appimage;application/x-executable;application/x-pie-executable;application/vnd.debian.binary-package;application/x-rpm;application/vnd.snap;text/x-shellscript;application/x-desktop;application/x-compressed-tar;application/x-xz-compressed-tar;application/x-zstd-compressed-tar;application/x-bzip2-compressed-tar;
+NoDisplay=true

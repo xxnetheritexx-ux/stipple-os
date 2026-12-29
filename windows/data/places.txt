@@ -1,0 +1,858 @@
+L|aa_DJ
+L|aa_ER
+L|aa_ET
+L|af_ZA
+L|agr_PE
+L|ak_GH
+L|am_ET
+L|an_ES
+L|anp_IN
+L|ar_AE
+L|ar_BH
+L|ar_DZ
+L|ar_EG
+L|ar_IN
+L|ar_IQ
+L|ar_JO
+L|ar_KW
+L|ar_LB
+L|ar_LY
+L|ar_MA
+L|ar_OM
+L|ar_QA
+L|ar_SA
+L|ar_SD
+L|ar_SS
+L|ar_SY
+L|ar_TN
+L|ar_YE
+L|as_IN
+L|ast_ES
+L|ayc_PE
+L|az_AZ
+L|az_IR
+L|be_BY
+L|bem_ZM
+L|ber_DZ
+L|ber_MA
+L|bg_BG
+L|bhb_IN
+L|bho_IN
+L|bho_NP
+L|bi_VU
+L|bn_BD
+L|bn_IN
+L|bo_CN
+L|bo_IN
+L|br_FR
+L|brx_IN
+L|bs_BA
+L|byn_ER
+L|ca_AD
+L|ca_ES
+L|ca_FR
+L|ca_IT
+L|ce_RU
+L|chr_US
+L|ckb_IQ
+L|cmn_TW
+L|crh_RU
+L|crh_UA
+L|cs_CZ
+L|csb_PL
+L|cv_RU
+L|cy_GB
+L|da_DK
+L|de_AT
+L|de_BE
+L|de_CH
+L|de_DE
+L|de_IT
+L|de_LI
+L|de_LU
+L|doi_IN
+L|dsb_DE
+L|dv_MV
+L|dz_BT
+L|el_CY
+L|el_GR
+L|en_AG
+L|en_AU
+L|en_BW
+L|en_CA
+L|en_DK
+L|en_GB
+L|en_HK
+L|en_IE
+L|en_IL
+L|en_IN
+L|en_NG
+L|en_NZ
+L|en_PH
+L|en_SC
+L|en_SE
+L|en_SG
+L|en_US
+L|en_ZA
+L|en_ZM
+L|en_ZW
+L|es_AR
+L|es_BO
+L|es_CL
+L|es_CO
+L|es_CR
+L|es_CU
+L|es_DO
+L|es_EC
+L|es_ES
+L|es_GT
+L|es_HN
+L|es_MX
+L|es_NI
+L|es_PA
+L|es_PE
+L|es_PR
+L|es_PY
+L|es_SV
+L|es_US
+L|es_UY
+L|es_VE
+L|et_EE
+L|eu_ES
+L|fa_IR
+L|ff_SN
+L|fi_FI
+L|fil_PH
+L|fo_FO
+L|fr_BE
+L|fr_CA
+L|fr_CH
+L|fr_FR
+L|fr_LU
+L|fur_IT
+L|fy_DE
+L|fy_NL
+L|ga_IE
+L|gbm_IN
+L|gd_GB
+L|gez_ER
+L|gez_ET
+L|gl_ES
+L|gu_IN
+L|gv_GB
+L|ha_NG
+L|hak_TW
+L|he_IL
+L|hi_IN
+L|hif_FJ
+L|hne_IN
+L|hr_HR
+L|hrx_BR
+L|hsb_DE
+L|ht_HT
+L|hu_HU
+L|hy_AM
+L|ia_FR
+L|id_ID
+L|ig_NG
+L|ik_CA
+L|is_IS
+L|it_CH
+L|it_IT
+L|iu_CA
+L|ja_JP
+L|ka_GE
+L|kab_DZ
+L|kk_KZ
+L|kl_GL
+L|km_KH
+L|kn_IN
+L|ko_KR
+L|kok_IN
+L|ks_IN
+L|ku_TR
+L|kv_RU
+L|kw_GB
+L|ky_KG
+L|lb_LU
+L|lg_UG
+L|li_BE
+L|li_NL
+L|lij_IT
+L|ln_CD
+L|lo_LA
+L|lt_LT
+L|ltg_LV
+L|lv_LV
+L|lzh_TW
+L|mag_IN
+L|mai_IN
+L|mai_NP
+L|mdf_RU
+L|mfe_MU
+L|mg_MG
+L|mhr_RU
+L|mi_NZ
+L|miq_NI
+L|mjw_IN
+L|mk_MK
+L|ml_IN
+L|mn_MN
+L|mni_IN
+L|mnw_MM
+L|mr_IN
+L|ms_MY
+L|mt_MT
+L|my_MM
+L|nan_TW
+L|nb_NO
+L|nds_DE
+L|nds_NL
+L|ne_NP
+L|nhn_MX
+L|niu_NU
+L|niu_NZ
+L|nl_AW
+L|nl_BE
+L|nl_NL
+L|nn_NO
+L|nr_ZA
+L|nso_ZA
+L|oc_FR
+L|om_ET
+L|om_KE
+L|or_IN
+L|os_RU
+L|pa_IN
+L|pa_PK
+L|pap_AW
+L|pap_CW
+L|pl_PL
+L|ps_AF
+L|pt_BR
+L|pt_PT
+L|quz_PE
+L|raj_IN
+L|rif_MA
+L|ro_RO
+L|ru_RU
+L|ru_UA
+L|rw_RW
+L|sa_IN
+L|sah_RU
+L|sat_IN
+L|sc_IT
+L|scn_IT
+L|sd_IN
+L|se_NO
+L|sgs_LT
+L|shn_MM
+L|shs_CA
+L|si_LK
+L|sid_ET
+L|sk_SK
+L|sl_SI
+L|sm_WS
+L|so_DJ
+L|so_ET
+L|so_KE
+L|so_SO
+L|sq_AL
+L|sq_MK
+L|sr_ME
+L|sr_RS
+L|ss_ZA
+L|ssy_ER
+L|st_ZA
+L|su_ID
+L|sv_FI
+L|sv_SE
+L|sw_KE
+L|sw_TZ
+L|szl_PL
+L|ta_IN
+L|ta_LK
+L|tcy_IN
+L|te_IN
+L|tg_TJ
+L|th_TH
+L|the_NP
+L|ti_ER
+L|ti_ET
+L|tig_ER
+L|tk_TM
+L|tl_PH
+L|tn_ZA
+L|to_TO
+L|tpi_PG
+L|tr_CY
+L|tr_TR
+L|ts_ZA
+L|tt_RU
+L|ug_CN
+L|uk_UA
+L|unm_US
+L|ur_IN
+L|ur_PK
+L|uz_UZ
+L|ve_ZA
+L|vi_VN
+L|wa_BE
+L|wae_CH
+L|wal_ET
+L|wo_SN
+L|xh_ZA
+L|yi_US
+L|yo_NG
+L|yue_HK
+L|yuw_PG
+L|zgh_MA
+L|zh_CN
+L|zh_HK
+L|zh_SG
+L|zh_TW
+L|zu_ZA
+K|00000401|us,ara
+K|00000402|us,bg
+K|00020402|us,bg (phonetic)
+K|00030402|us,bg
+K|00000404|us
+K|00000804|cn
+K|00000405|cz
+K|00010405|cz (qwerty)
+K|00020405|cz (qwerty)
+K|00000406|dk
+K|00000407|de
+K|00010407|de
+K|00000807|ch
+K|0000100c|ch (fr)
+K|0000046e|ch (fr)
+K|00000408|us,gr
+K|00000409|us
+K|00010409|us (dvorak)
+K|00020409|us (intl)
+K|00030409|us (dvorak-l)
+K|00040409|us (dvorak-r)
+K|00000809|gb
+K|00000452|gb (extd)
+K|00000491|gb (extd)
+K|00004009|in (eng)
+K|00001809|ie
+K|0000040a|es
+K|0001040a|es
+K|0000080a|latam
+K|0000040b|fi
+K|0001083b|fi (smi)
+K|0000040c|fr
+K|0000080c|be
+K|00000813|be
+K|0001080c|be
+K|00000c0c|ca (fr-legacy)
+K|00001009|ca
+K|00011009|ca (multix)
+K|0000040d|us,il
+K|0002040d|us,il
+K|0000040e|hu
+K|0001040e|hu (qwerty)
+K|0000040f|is
+K|00000410|it
+K|00010410|it
+K|00000411|jp
+K|00000412|kr
+K|00000413|nl
+K|00000414|no
+K|0000043b|no (smi)
+K|00000415|pl
+K|00010415|pl (qwertz)
+K|00000416|br
+K|00010416|br
+K|00000816|pt
+K|00000418|ro
+K|00010418|ro (std)
+K|00020418|ro
+K|00000419|us,ru
+K|00010419|us,ru (typewriter)
+K|00020419|us,ru (phonetic)
+K|0000041a|hr
+K|0000041b|sk
+K|0001041b|sk (qwerty)
+K|0000041c|al
+K|0000041d|se
+K|0000083b|se (smi)
+K|0000041e|us,th
+K|0000041f|tr
+K|0001041f|tr (f)
+K|00000420|us,pk
+K|00000422|us,ua
+K|00020422|us,ua
+K|00000423|us,by
+K|00000424|si
+K|00000425|ee
+K|00000426|lv
+K|00010426|lv
+K|00020426|lv
+K|00000427|lt
+K|00010427|lt
+K|00020427|lt (std)
+K|00000429|us,ir
+K|00050429|us,ir
+K|0000042a|vn
+K|0000042b|us,am (eastern)
+K|0002042b|us,am (phonetic)
+K|0000042c|az
+K|0000042f|us,mk
+K|0001042f|us,mk
+K|00000437|us,ge
+K|00000439|us,in
+K|0000043a|mt
+K|0000043f|us,kz
+K|00000440|us,kg
+K|00000442|tm
+K|00000443|uz (latin)
+K|00000843|us,uz
+K|00000444|us,ru (tt)
+K|00000445|us,in (ben)
+K|00000438|fo
+K|00000450|us,mn
+K|0000081a|rs (latin)
+K|00000c1a|us,rs
+K|0000141a|ba
+K|0000201a|us,rs
+K|00001409|us
+K|00000481|us
+K|00000461|us,np
+K|00000454|us,la
+K|00000453|us,kh
+Z|AUS Central Standard Time||Australia/Darwin
+Z|AUS Eastern Standard Time||Australia/Sydney
+Z|Afghanistan Standard Time||Asia/Kabul
+Z|Alaskan Standard Time||America/Anchorage
+Z|Aleutian Standard Time||America/Adak
+Z|Altai Standard Time||Asia/Barnaul
+Z|Arab Standard Time||Asia/Riyadh
+Z|Arab Standard Time|BH|Asia/Bahrain
+Z|Arab Standard Time|KW|Asia/Kuwait
+Z|Arab Standard Time|QA|Asia/Qatar
+Z|Arab Standard Time|YE|Asia/Aden
+Z|Arabian Standard Time||Asia/Dubai
+Z|Arabian Standard Time|OM|Asia/Muscat
+Z|Arabic Standard Time||Asia/Baghdad
+Z|Argentina Standard Time||America/Argentina/Buenos_Aires
+Z|Astrakhan Standard Time||Europe/Astrakhan
+Z|Atlantic Standard Time||America/Halifax
+Z|Atlantic Standard Time|BM|Atlantic/Bermuda
+Z|Atlantic Standard Time|GL|America/Thule
+Z|Aus Central W. Standard Time||Australia/Eucla
+Z|Azerbaijan Standard Time||Asia/Baku
+Z|Azores Standard Time||Atlantic/Azores
+Z|Azores Standard Time|GL|America/Scoresbysund
+Z|Bahia Standard Time||America/Bahia
+Z|Bangladesh Standard Time||Asia/Dhaka
+Z|Bangladesh Standard Time|BT|Asia/Thimphu
+Z|Belarus Standard Time||Europe/Minsk
+Z|Bougainville Standard Time||Pacific/Bougainville
+Z|Canada Central Standard Time||America/Regina
+Z|Cape Verde Standard Time||Atlantic/Cape_Verde
+Z|Caucasus Standard Time||Asia/Yerevan
+Z|Cen. Australia Standard Time||Australia/Adelaide
+Z|Central America Standard Time||America/Guatemala
+Z|Central America Standard Time|BZ|America/Belize
+Z|Central America Standard Time|CR|America/Costa_Rica
+Z|Central America Standard Time|EC|Pacific/Galapagos
+Z|Central America Standard Time|HN|America/Tegucigalpa
+Z|Central America Standard Time|NI|America/Managua
+Z|Central America Standard Time|SV|America/El_Salvador
+Z|Central Asia Standard Time||Asia/Bishkek
+Z|Central Asia Standard Time|AQ|Antarctica/Vostok
+Z|Central Asia Standard Time|CN|Asia/Urumqi
+Z|Central Asia Standard Time|IO|Indian/Chagos
+Z|Central Brazilian Standard Time||America/Cuiaba
+Z|Central Europe Standard Time||Europe/Budapest
+Z|Central Europe Standard Time|AL|Europe/Tirane
+Z|Central Europe Standard Time|CZ|Europe/Prague
+Z|Central Europe Standard Time|ME|Europe/Podgorica
+Z|Central Europe Standard Time|RS|Europe/Belgrade
+Z|Central Europe Standard Time|SI|Europe/Ljubljana
+Z|Central Europe Standard Time|SK|Europe/Bratislava
+Z|Central European Standard Time||Europe/Warsaw
+Z|Central European Standard Time|BA|Europe/Sarajevo
+Z|Central European Standard Time|HR|Europe/Zagreb
+Z|Central European Standard Time|MK|Europe/Skopje
+Z|Central Pacific Standard Time||Pacific/Guadalcanal
+Z|Central Pacific Standard Time|AQ|Antarctica/Casey
+Z|Central Pacific Standard Time|FM|Pacific/Pohnpei
+Z|Central Pacific Standard Time|NC|Pacific/Noumea
+Z|Central Pacific Standard Time|VU|Pacific/Efate
+Z|Central Standard Time||America/Chicago
+Z|Central Standard Time|CA|America/Winnipeg
+Z|Central Standard Time|MX|America/Matamoros
+Z|Central Standard Time (Mexico)||America/Mexico_City
+Z|Chatham Islands Standard Time||Pacific/Chatham
+Z|China Standard Time||Asia/Shanghai
+Z|China Standard Time|HK|Asia/Hong_Kong
+Z|China Standard Time|MO|Asia/Macau
+Z|Cuba Standard Time||America/Havana
+Z|Dateline Standard Time||Etc/GMT+12
+Z|E. Africa Standard Time||Africa/Nairobi
+Z|E. Africa Standard Time|AQ|Antarctica/Syowa
+Z|E. Africa Standard Time|DJ|Africa/Djibouti
+Z|E. Africa Standard Time|ER|Africa/Asmara
+Z|E. Africa Standard Time|ET|Africa/Addis_Ababa
+Z|E. Africa Standard Time|KM|Indian/Comoro
+Z|E. Africa Standard Time|MG|Indian/Antananarivo
+Z|E. Africa Standard Time|SO|Africa/Mogadishu
+Z|E. Africa Standard Time|TZ|Africa/Dar_es_Salaam
+Z|E. Africa Standard Time|UG|Africa/Kampala
+Z|E. Africa Standard Time|YT|Indian/Mayotte
+Z|E. Australia Standard Time||Australia/Brisbane
+Z|E. Europe Standard Time||Europe/Chisinau
+Z|E. South America Standard Time||America/Sao_Paulo
+Z|Easter Island Standard Time||Pacific/Easter
+Z|Eastern Standard Time||America/New_York
+Z|Eastern Standard Time|BS|America/Nassau
+Z|Eastern Standard Time|CA|America/Toronto
+Z|Eastern Standard Time (Mexico)||America/Cancun
+Z|Egypt Standard Time||Africa/Cairo
+Z|Ekaterinburg Standard Time||Asia/Yekaterinburg
+Z|FLE Standard Time||Europe/Kyiv
+Z|FLE Standard Time|AX|Europe/Mariehamn
+Z|FLE Standard Time|BG|Europe/Sofia
+Z|FLE Standard Time|EE|Europe/Tallinn
+Z|FLE Standard Time|FI|Europe/Helsinki
+Z|FLE Standard Time|LT|Europe/Vilnius
+Z|FLE Standard Time|LV|Europe/Riga
+Z|Fiji Standard Time||Pacific/Fiji
+Z|GMT Standard Time||Europe/London
+Z|GMT Standard Time|ES|Atlantic/Canary
+Z|GMT Standard Time|FO|Atlantic/Faroe
+Z|GMT Standard Time|GG|Europe/Guernsey
+Z|GMT Standard Time|IE|Europe/Dublin
+Z|GMT Standard Time|IM|Europe/Isle_of_Man
+Z|GMT Standard Time|JE|Europe/Jersey
+Z|GMT Standard Time|PT|Europe/Lisbon
+Z|GTB Standard Time||Europe/Bucharest
+Z|GTB Standard Time|CY|Asia/Nicosia
+Z|GTB Standard Time|GR|Europe/Athens
+Z|Georgian Standard Time||Asia/Tbilisi
+Z|Greenland Standard Time||America/Nuuk
+Z|Greenwich Standard Time||Atlantic/Reykjavik
+Z|Greenwich Standard Time|BF|Africa/Ouagadougou
+Z|Greenwich Standard Time|CI|Africa/Abidjan
+Z|Greenwich Standard Time|GH|Africa/Accra
+Z|Greenwich Standard Time|GL|America/Danmarkshavn
+Z|Greenwich Standard Time|GM|Africa/Banjul
+Z|Greenwich Standard Time|GN|Africa/Conakry
+Z|Greenwich Standard Time|GW|Africa/Bissau
+Z|Greenwich Standard Time|LR|Africa/Monrovia
+Z|Greenwich Standard Time|ML|Africa/Bamako
+Z|Greenwich Standard Time|MR|Africa/Nouakchott
+Z|Greenwich Standard Time|SH|Atlantic/St_Helena
+Z|Greenwich Standard Time|SL|Africa/Freetown
+Z|Greenwich Standard Time|SN|Africa/Dakar
+Z|Greenwich Standard Time|TG|Africa/Lome
+Z|Haiti Standard Time||America/Port-au-Prince
+Z|Hawaiian Standard Time||Pacific/Honolulu
+Z|Hawaiian Standard Time|CK|Pacific/Rarotonga
+Z|Hawaiian Standard Time|PF|Pacific/Tahiti
+Z|India Standard Time||Asia/Kolkata
+Z|Iran Standard Time||Asia/Tehran
+Z|Israel Standard Time||Asia/Jerusalem
+Z|Jordan Standard Time||Asia/Amman
+Z|Kaliningrad Standard Time||Europe/Kaliningrad
+Z|Korea Standard Time||Asia/Seoul
+Z|Libya Standard Time||Africa/Tripoli
+Z|Line Islands Standard Time||Pacific/Kiritimati
+Z|Lord Howe Standard Time||Australia/Lord_Howe
+Z|Magadan Standard Time||Asia/Magadan
+Z|Magallanes Standard Time||America/Punta_Arenas
+Z|Marquesas Standard Time||Pacific/Marquesas
+Z|Mauritius Standard Time||Indian/Mauritius
+Z|Mauritius Standard Time|RE|Indian/Reunion
+Z|Mauritius Standard Time|SC|Indian/Mahe
+Z|Middle East Standard Time||Asia/Beirut
+Z|Montevideo Standard Time||America/Montevideo
+Z|Morocco Standard Time||Africa/Casablanca
+Z|Morocco Standard Time|EH|Africa/El_Aaiun
+Z|Mountain Standard Time||America/Denver
+Z|Mountain Standard Time|CA|America/Edmonton
+Z|Mountain Standard Time|MX|America/Ciudad_Juarez
+Z|Mountain Standard Time (Mexico)||America/Mazatlan
+Z|Myanmar Standard Time||Asia/Yangon
+Z|Myanmar Standard Time|CC|Indian/Cocos
+Z|N. Central Asia Standard Time||Asia/Novosibirsk
+Z|Namibia Standard Time||Africa/Windhoek
+Z|Nepal Standard Time||Asia/Kathmandu
+Z|New Zealand Standard Time||Pacific/Auckland
+Z|New Zealand Standard Time|AQ|Antarctica/McMurdo
+Z|Newfoundland Standard Time||America/St_Johns
+Z|Norfolk Standard Time||Pacific/Norfolk
+Z|North Asia East Standard Time||Asia/Irkutsk
+Z|North Asia Standard Time||Asia/Krasnoyarsk
+Z|North Korea Standard Time||Asia/Pyongyang
+Z|Omsk Standard Time||Asia/Omsk
+Z|Pacific SA Standard Time||America/Santiago
+Z|Pacific Standard Time||America/Los_Angeles
+Z|Pacific Standard Time|CA|America/Vancouver
+Z|Pacific Standard Time (Mexico)||America/Tijuana
+Z|Pakistan Standard Time||Asia/Karachi
+Z|Paraguay Standard Time||America/Asuncion
+Z|Qyzylorda Standard Time||Asia/Qyzylorda
+Z|Romance Standard Time||Europe/Paris
+Z|Romance Standard Time|BE|Europe/Brussels
+Z|Romance Standard Time|DK|Europe/Copenhagen
+Z|Romance Standard Time|ES|Europe/Madrid
+Z|Russia Time Zone 10||Asia/Srednekolymsk
+Z|Russia Time Zone 11||Asia/Kamchatka
+Z|Russia Time Zone 3||Europe/Samara
+Z|Russian Standard Time||Europe/Moscow
+Z|Russian Standard Time|UA|Europe/Simferopol
+Z|SA Eastern Standard Time||America/Cayenne
+Z|SA Eastern Standard Time|AQ|Antarctica/Rothera
+Z|SA Eastern Standard Time|BR|America/Fortaleza
+Z|SA Eastern Standard Time|FK|Atlantic/Stanley
+Z|SA Eastern Standard Time|SR|America/Paramaribo
+Z|SA Pacific Standard Time||America/Bogota
+Z|SA Pacific Standard Time|BR|America/Rio_Branco
+Z|SA Pacific Standard Time|CA|America/Atikokan
+Z|SA Pacific Standard Time|EC|America/Guayaquil
+Z|SA Pacific Standard Time|JM|America/Jamaica
+Z|SA Pacific Standard Time|KY|America/Cayman
+Z|SA Pacific Standard Time|PA|America/Panama
+Z|SA Pacific Standard Time|PE|America/Lima
+Z|SA Western Standard Time||America/La_Paz
+Z|SA Western Standard Time|AG|America/Antigua
+Z|SA Western Standard Time|AI|America/Anguilla
+Z|SA Western Standard Time|AW|America/Aruba
+Z|SA Western Standard Time|BB|America/Barbados
+Z|SA Western Standard Time|BL|America/St_Barthelemy
+Z|SA Western Standard Time|BQ|America/Kralendijk
+Z|SA Western Standard Time|BR|America/Manaus
+Z|SA Western Standard Time|CA|America/Blanc-Sablon
+Z|SA Western Standard Time|CW|America/Curacao
+Z|SA Western Standard Time|DM|America/Dominica
+Z|SA Western Standard Time|DO|America/Santo_Domingo
+Z|SA Western Standard Time|GD|America/Grenada
+Z|SA Western Standard Time|GP|America/Guadeloupe
+Z|SA Western Standard Time|GY|America/Guyana
+Z|SA Western Standard Time|KN|America/St_Kitts
+Z|SA Western Standard Time|LC|America/St_Lucia
+Z|SA Western Standard Time|MF|America/Marigot
+Z|SA Western Standard Time|MQ|America/Martinique
+Z|SA Western Standard Time|MS|America/Montserrat
+Z|SA Western Standard Time|PR|America/Puerto_Rico
+Z|SA Western Standard Time|SX|America/Lower_Princes
+Z|SA Western Standard Time|TT|America/Port_of_Spain
+Z|SA Western Standard Time|VC|America/St_Vincent
+Z|SA Western Standard Time|VG|America/Tortola
+Z|SA Western Standard Time|VI|America/St_Thomas
+Z|SE Asia Standard Time||Asia/Bangkok
+Z|SE Asia Standard Time|AQ|Antarctica/Davis
+Z|SE Asia Standard Time|CX|Indian/Christmas
+Z|SE Asia Standard Time|ID|Asia/Jakarta
+Z|SE Asia Standard Time|KH|Asia/Phnom_Penh
+Z|SE Asia Standard Time|LA|Asia/Vientiane
+Z|SE Asia Standard Time|VN|Asia/Ho_Chi_Minh
+Z|Saint Pierre Standard Time||America/Miquelon
+Z|Sakhalin Standard Time||Asia/Sakhalin
+Z|Samoa Standard Time||Pacific/Apia
+Z|Sao Tome Standard Time||Africa/Sao_Tome
+Z|Saratov Standard Time||Europe/Saratov
+Z|Singapore Standard Time||Asia/Singapore
+Z|Singapore Standard Time|BN|Asia/Brunei
+Z|Singapore Standard Time|ID|Asia/Makassar
+Z|Singapore Standard Time|MY|Asia/Kuala_Lumpur
+Z|Singapore Standard Time|PH|Asia/Manila
+Z|South Africa Standard Time||Africa/Johannesburg
+Z|South Africa Standard Time|BI|Africa/Bujumbura
+Z|South Africa Standard Time|BW|Africa/Gaborone
+Z|South Africa Standard Time|CD|Africa/Lubumbashi
+Z|South Africa Standard Time|LS|Africa/Maseru
+Z|South Africa Standard Time|MW|Africa/Blantyre
+Z|South Africa Standard Time|MZ|Africa/Maputo
+Z|South Africa Standard Time|RW|Africa/Kigali
+Z|South Africa Standard Time|SZ|Africa/Mbabane
+Z|South Africa Standard Time|ZM|Africa/Lusaka
+Z|South Africa Standard Time|ZW|Africa/Harare
+Z|South Sudan Standard Time||Africa/Juba
+Z|Sri Lanka Standard Time||Asia/Colombo
+Z|Sudan Standard Time||Africa/Khartoum
+Z|Syria Standard Time||Asia/Damascus
+Z|Taipei Standard Time||Asia/Taipei
+Z|Tasmania Standard Time||Australia/Hobart
+Z|Tocantins Standard Time||America/Araguaina
+Z|Tokyo Standard Time||Asia/Tokyo
+Z|Tokyo Standard Time|ID|Asia/Jayapura
+Z|Tokyo Standard Time|PW|Pacific/Palau
+Z|Tokyo Standard Time|TL|Asia/Dili
+Z|Tomsk Standard Time||Asia/Tomsk
+Z|Tonga Standard Time||Pacific/Tongatapu
+Z|Transbaikal Standard Time||Asia/Chita
+Z|Turkey Standard Time||Europe/Istanbul
+Z|Turks And Caicos Standard Time||America/Grand_Turk
+Z|US Eastern Standard Time||America/Indiana/Indianapolis
+Z|US Mountain Standard Time||America/Phoenix
+Z|US Mountain Standard Time|CA|America/Creston
+Z|US Mountain Standard Time|MX|America/Hermosillo
+Z|UTC||Etc/UTC
+Z|UTC+12||Etc/GMT-12
+Z|UTC+12|KI|Pacific/Tarawa
+Z|UTC+12|MH|Pacific/Majuro
+Z|UTC+12|NR|Pacific/Nauru
+Z|UTC+12|TV|Pacific/Funafuti
+Z|UTC+12|UM|Pacific/Wake
+Z|UTC+12|WF|Pacific/Wallis
+Z|UTC+13||Etc/GMT-13
+Z|UTC+13|KI|Pacific/Kanton
+Z|UTC+13|TK|Pacific/Fakaofo
+Z|UTC-02||Etc/GMT+2
+Z|UTC-02|BR|America/Noronha
+Z|UTC-02|GS|Atlantic/South_Georgia
+Z|UTC-08||Etc/GMT+8
+Z|UTC-08|PN|Pacific/Pitcairn
+Z|UTC-09||Etc/GMT+9
+Z|UTC-09|PF|Pacific/Gambier
+Z|UTC-11||Etc/GMT+11
+Z|UTC-11|AS|Pacific/Pago_Pago
+Z|UTC-11|NU|Pacific/Niue
+Z|UTC-11|UM|Pacific/Midway
+Z|Ulaanbaatar Standard Time||Asia/Ulaanbaatar
+Z|Venezuela Standard Time||America/Caracas
+Z|Vladivostok Standard Time||Asia/Vladivostok
+Z|Volgograd Standard Time||Europe/Volgograd
+Z|W. Australia Standard Time||Australia/Perth
+Z|W. Central Africa Standard Time||Africa/Lagos
+Z|W. Central Africa Standard Time|AO|Africa/Luanda
+Z|W. Central Africa Standard Time|BJ|Africa/Porto-Novo
+Z|W. Central Africa Standard Time|CD|Africa/Kinshasa
+Z|W. Central Africa Standard Time|CF|Africa/Bangui
+Z|W. Central Africa Standard Time|CG|Africa/Brazzaville
+Z|W. Central Africa Standard Time|CM|Africa/Douala
+Z|W. Central Africa Standard Time|DZ|Africa/Algiers
+Z|W. Central Africa Standard Time|GA|Africa/Libreville
+Z|W. Central Africa Standard Time|GQ|Africa/Malabo
+Z|W. Central Africa Standard Time|NE|Africa/Niamey
+Z|W. Central Africa Standard Time|TD|Africa/Ndjamena
+Z|W. Central Africa Standard Time|TN|Africa/Tunis
+Z|W. Europe Standard Time||Europe/Berlin
+Z|W. Europe Standard Time|AD|Europe/Andorra
+Z|W. Europe Standard Time|AT|Europe/Vienna
+Z|W. Europe Standard Time|CH|Europe/Zurich
+Z|W. Europe Standard Time|GI|Europe/Gibraltar
+Z|W. Europe Standard Time|IT|Europe/Rome
+Z|W. Europe Standard Time|LI|Europe/Vaduz
+Z|W. Europe Standard Time|LU|Europe/Luxembourg
+Z|W. Europe Standard Time|MC|Europe/Monaco
+Z|W. Europe Standard Time|MT|Europe/Malta
+Z|W. Europe Standard Time|NL|Europe/Amsterdam
+Z|W. Europe Standard Time|NO|Europe/Oslo
+Z|W. Europe Standard Time|SE|Europe/Stockholm
+Z|W. Europe Standard Time|SJ|Arctic/Longyearbyen
+Z|W. Europe Standard Time|SM|Europe/San_Marino
+Z|W. Europe Standard Time|VA|Europe/Vatican
+Z|W. Mongolia Standard Time||Asia/Hovd
+Z|West Asia Standard Time||Asia/Tashkent
+Z|West Asia Standard Time|AQ|Antarctica/Mawson
+Z|West Asia Standard Time|KZ|Asia/Oral
+Z|West Asia Standard Time|MV|Indian/Maldives
+Z|West Asia Standard Time|TF|Indian/Kerguelen
+Z|West Asia Standard Time|TJ|Asia/Dushanbe
+Z|West Asia Standard Time|TM|Asia/Ashgabat
+Z|West Bank Standard Time||Asia/Hebron
+Z|West Pacific Standard Time||Pacific/Port_Moresby
+Z|West Pacific Standard Time|AQ|Antarctica/DumontDUrville
+Z|West Pacific Standard Time|FM|Pacific/Chuuk
+Z|West Pacific Standard Time|GU|Pacific/Guam
+Z|West Pacific Standard Time|MP|Pacific/Saipan
+Z|Yakutsk Standard Time||Asia/Yakutsk
+Z|Yukon Standard Time||America/Whitehorse
+N|adm
+N|audio
+N|avahi
+N|avahi-autoipd
+N|bin
+N|brlapi
+N|cdrom
+N|cgred
+N|chrony
+N|clamupdate
+N|clock
+N|cockpit-ws
+N|colord
+N|daemon
+N|dbus
+N|dialout
+N|dip
+N|disk
+N|dnsmasq
+N|dockerroot
+N|empower
+N|etcd
+N|flatpak
+N|floppy
+N|ftp
+N|gamemode
+N|games
+N|geoclue
+N|halt
+N|input
+N|kmem
+N|kube
+N|kvm
+N|lock
+N|lp
+N|mail
+N|man
+N|mem
+N|mysql
+N|nfsnobody
+N|nm-openconnect
+N|nm-openvpn
+N|nobody
+N|nvidia-persistenced
+N|openvpn
+N|operator
+N|passim
+N|pcscd
+N|pipewire
+N|plasma-setup
+N|plasmalogin
+N|plugdev
+N|polkitd
+N|power
+N|printadmin
+N|rdma
+N|render
+N|root
+N|rpc
+N|rpcuser
+N|rtkit
+N|sgx
+N|shutdown
+N|ssh_keys
+N|sshd
+N|sssd
+N|sync
+N|sys
+N|systemd-bus-proxy
+N|systemd-coredump
+N|systemd-journal
+N|systemd-network
+N|systemd-oom
+N|systemd-resolve
+N|systemd-timesync
+N|tape
+N|tcpdump
+N|tss
+N|tty
+N|unbound
+N|usbmuxd
+N|users
+N|usershares
+N|utempter
+N|utmp
+N|vboxadd
+N|vboxsf
+N|video
+N|virusgroup
+N|wheel
+N|wsdd

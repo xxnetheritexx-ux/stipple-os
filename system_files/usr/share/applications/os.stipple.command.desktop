@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Command to App
+Comment=Turn a terminal command into an app
+Exec=stipple command
+Icon=stipple-command
+Terminal=false
+StartupNotify=true
+Categories=System;Utility;
+Keywords=terminal;shell;command;apt;dnf;curl;script;

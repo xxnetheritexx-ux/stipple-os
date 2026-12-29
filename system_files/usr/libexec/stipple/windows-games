@@ -1,0 +1,7 @@
+#!/usr/bin/python3 -I
+# Opens Windows drives, read-only, for the Steam games on them. Runs as root through pkexec, see drives.py.
+import sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, "/usr/lib/stipple")
+from stipple import drives
+sys.exit(drives.main(sys.argv[1:]))

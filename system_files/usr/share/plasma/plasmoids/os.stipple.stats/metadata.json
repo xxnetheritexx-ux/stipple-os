@@ -1,0 +1,18 @@
+{
+    "KPlugin": {
+        "Id": "os.stipple.stats",
+        "Name": "Dot Stats",
+        "Description": "Battery or graphics, processor and memory",
+        "Icon": "cpu",
+        "Category": "System Information",
+        "License": "GPL-3.0",
+        "Version": "1.0",
+        "Authors": [
+            {
+                "Name": "Stipple OS"
+            }
+        ]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPackageStructure": "Plasma/Applet"
+}

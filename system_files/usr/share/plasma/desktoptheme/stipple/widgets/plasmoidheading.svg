@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="64" viewBox="0 0 440 64">
+<g id="header-topleft" transform="translate(0 0)"><rect width="12" height="12" fill="#000" fill-opacity="0"/><path d="M0 12A12 12 0 0 1 12 0H12V12H0Z" fill="#0c0c0e" fill-opacity="0.01"/></g>
+<g id="header-topright" transform="translate(16 0)"><rect width="12" height="12" fill="#000" fill-opacity="0"/><g transform="translate(12 0) scale(-1 1)"><path d="M0 12A12 12 0 0 1 12 0H12V12H0Z" fill="#0c0c0e" fill-opacity="0.01"/></g></g>
+<g id="header-bottomleft" transform="translate(32 0)"><rect width="12" height="12" fill="#000" fill-opacity="0"/><g transform="translate(0 12) scale(1 -1)"><path d="M0 12A12 12 0 0 1 12 0H12V12H0Z" fill="#0c0c0e" fill-opacity="0.01"/></g></g>
+<g id="header-bottomright" transform="translate(48 0)"><rect width="12" height="12" fill="#000" fill-opacity="0"/><g transform="translate(12 12) scale(-1 -1)"><path d="M0 12A12 12 0 0 1 12 0H12V12H0Z" fill="#0c0c0e" fill-opacity="0.01"/></g></g>
+<g id="header-top" transform="translate(64 0)"><rect width="32" height="12" fill="#000" fill-opacity="0"/><rect width="32" height="12" y="0" fill="#0c0c0e" fill-opacity="0.01"/></g>
+<g id="header-bottom" transform="translate(100 0)"><rect width="32" height="12" fill="#000" fill-opacity="0"/><g transform="translate(0 12) scale(1 -1)"><rect width="32" height="12" y="0" fill="#0c0c0e" fill-opacity="0.01"/></g></g>
+<g id="header-left" transform="translate(136 0)"><rect width="12" height="32" fill="#000" fill-opacity="0"/><g transform="rotate(90) scale(1 -1)"><rect width="32" height="12" y="0" fill="#0c0c0e" fill-opacity="0.01"/></g></g>
+<g id="header-right" transform="translate(152 0)"><rect width="12" height="32" fill="#000" fill-opacity="0"/><g transform="translate(12 0) rotate(90)"><rect width="32" height="12" y="0" fill="#0c0c0e" fill-opacity="0.01"/></g></g>
+<g id="header-center" transform="translate(168 0)"><rect width="32" height="32" fill="#000" fill-opacity="0"/><rect width="32" height="32" fill="#0c0c0e" fill-opacity="0.01"/></g>
+<g id="footer-topleft" transform="translate(204 0)"><rect width="12" height="12" fill="#000" fill-opacity="0"/><path d="M0 12A12 12 0 0 1 12 0H12V12H0Z" fill="#0c0c0e" fill-opacity="0.01"/></g>
+<g id="footer-topright" transform="translate(220 0)"><rect width="12" height="12" fill="#000" fill-opacity="0"/><g transform="translate(12 0) scale(-1 1)"><path d="M0 12A12 12 0 0 1 12 0H12V12H0Z" fill="#0c0c0e" fill-opacity="0.01"/></g></g>
+<g id="footer-bottomleft" transform="translate(236 0)"><rect width="12" height="12" fill="#000" fill-opacity="0"/><g transform="translate(0 12) scale(1 -1)"><path d="M0 12A12 12 0 0 1 12 0H12V12H0Z" fill="#0c0c0e" fill-opacity="0.01"/></g></g>
+<g id="footer-bottomright" transform="translate(252 0)"><rect width="12" height="12" fill="#000" fill-opacity="0"/><g transform="translate(12 12) scale(-1 -1)"><path d="M0 12A12 12 0 0 1 12 0H12V12H0Z" fill="#0c0c0e" fill-opacity="0.01"/></g></g>
+<g id="footer-top" transform="translate(268 0)"><rect width="32" height="12" fill="#000" fill-opacity="0"/><rect width="32" height="12" y="0" fill="#0c0c0e" fill-opacity="0.01"/></g>
+<g id="footer-bottom" transform="translate(304 0)"><rect width="32" height="12" fill="#000" fill-opacity="0"/><g transform="translate(0 12) scale(1 -1)"><rect width="32" height="12" y="0" fill="#0c0c0e" fill-opacity="0.01"/></g></g>
+<g id="footer-left" transform="translate(340 0)"><rect width="12" height="32" fill="#000" fill-opacity="0"/><g transform="rotate(90) scale(1 -1)"><rect width="32" height="12" y="0" fill="#0c0c0e" fill-opacity="0.01"/></g></g>
+<g id="footer-right" transform="translate(356 0)"><rect width="12" height="32" fill="#000" fill-opacity="0"/><g transform="translate(12 0) rotate(90)"><rect width="32" height="12" y="0" fill="#0c0c0e" fill-opacity="0.01"/></g></g>
+<g id="footer-center" transform="translate(372 0)"><rect width="32" height="32" fill="#000" fill-opacity="0"/><rect width="32" height="32" fill="#0c0c0e" fill-opacity="0.01"/></g>
+<rect id="hint-top-margin" x="408" width="4" height="4" fill="#0f0"/>
+<rect id="hint-right-margin" x="416" width="4" height="4" fill="#0f0"/>
+<rect id="hint-bottom-margin" x="424" width="4" height="4" fill="#0f0"/>
+<rect id="hint-left-margin" x="432" width="4" height="4" fill="#0f0"/>
+</svg>

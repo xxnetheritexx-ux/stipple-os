@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Fortnite Setup
+Comment=Get Fortnite and its anti-cheat going
+Exec=stipple fortnite
+Icon=stipple-fortnite
+Terminal=false
+StartupNotify=true
+Categories=Game;
+Keywords=epic;easy anti-cheat;eac;secure boot;

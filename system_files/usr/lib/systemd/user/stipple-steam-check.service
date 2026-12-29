@@ -1,0 +1,7 @@
+[Unit]
+Description=Does Steam still know the games from Windows?
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/stipple steam check
+TimeoutStartSec=120

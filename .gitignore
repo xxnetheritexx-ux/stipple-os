@@ -1,0 +1,7 @@
+__pycache__/
+/output/
+/windows/out/
+/windows/**/bin/
+/windows/**/obj/
+*.iso
+!/windows/test/small.iso

@@ -1,0 +1,14 @@
+[Unit]
+Description=Steam games that are installed in Windows
+Documentation=file:///usr/share/doc/stipple/README.md
+# Steam reads its list of folders once, when it starts. The password safe holds the key of a BitLocker drive.
+After=plasma-kwallet-pam.service dbus.socket
+Before=app-steam@autostart.service app-os.stipple.arcade@autostart.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/stipple steam login
+TimeoutStartSec=90
+
+[Install]
+WantedBy=xdg-desktop-autostart.target

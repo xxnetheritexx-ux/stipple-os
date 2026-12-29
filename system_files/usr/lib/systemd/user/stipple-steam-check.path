@@ -1,0 +1,9 @@
+[Unit]
+Description=Sees when somebody signs in to Steam
+PartOf=graphical-session.target
+
+[Path]
+PathChanged=%h/.local/share/Steam/config/loginusers.vdf
+
+[Install]
+WantedBy=graphical-session.target

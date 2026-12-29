@@ -1,0 +1,18 @@
+{
+    "KPlugin": {
+        "Id": "os.stipple.label",
+        "Name": "Dot Label",
+        "Description": "The system name in dots",
+        "Icon": "stipple-logo",
+        "Category": "Miscellaneous",
+        "License": "GPL-3.0",
+        "Version": "1.0",
+        "Authors": [
+            {
+                "Name": "Stipple OS"
+            }
+        ]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPackageStructure": "Plasma/Applet"
+}

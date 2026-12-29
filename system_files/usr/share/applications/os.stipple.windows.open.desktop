@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Windows Apps
+Comment=Open a Windows program or installer
+Exec=stipple windows open %F
+Icon=stipple-windows
+Terminal=false
+StartupNotify=true
+MimeType=application/vnd.microsoft.portable-executable;application/x-msdownload;application/x-ms-dos-executable;application/x-dosexec;application/x-msdos-program;application/x-ms-ne-executable;application/x-msi;application/x-bat;application/x-ms-shortcut;application/msix;application/msixbundle;application/appx;application/appxbundle;
+StartupWMClass=os.stipple.windows
+NoDisplay=true

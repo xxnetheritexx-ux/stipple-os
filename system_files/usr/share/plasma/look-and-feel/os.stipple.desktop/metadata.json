@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "Stipple OS" }],
+        "Category": "",
+        "Description": "Black, dot-matrix, one red",
+        "Id": "os.stipple.desktop",
+        "License": "GPL-3.0",
+        "Name": "Stipple",
+        "Version": "1.0"
+    },
+    "X-Plasma-APIVersion": "2"
+}

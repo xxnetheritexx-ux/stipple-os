@@ -1,0 +1,26 @@
+# What a double-click opens. People can still choose something else in System Settings.
+[Default Applications]
+application/vnd.microsoft.portable-executable=os.stipple.windows.open.desktop
+application/x-msdownload=os.stipple.windows.open.desktop
+application/x-ms-dos-executable=os.stipple.windows.open.desktop
+application/x-dosexec=os.stipple.windows.open.desktop
+application/x-msdos-program=os.stipple.windows.open.desktop
+application/x-ms-ne-executable=os.stipple.windows.open.desktop
+application/x-msi=os.stipple.windows.open.desktop
+application/x-bat=os.stipple.windows.open.desktop
+application/x-ms-shortcut=os.stipple.windows.open.desktop
+application/msix=os.stipple.windows.open.desktop
+application/msixbundle=os.stipple.windows.open.desktop
+application/appx=os.stipple.windows.open.desktop
+application/appxbundle=os.stipple.windows.open.desktop
+application/vnd.appimage=os.stipple.install.desktop
+application/x-iso9660-appimage=os.stipple.install.desktop
+application/x-executable=os.stipple.install.desktop
+application/x-pie-executable=os.stipple.install.desktop
+application/vnd.debian.binary-package=os.stipple.install.desktop
+application/x-rpm=os.stipple.install.desktop
+application/vnd.snap=os.stipple.install.desktop
+text/x-shellscript=os.stipple.install.desktop
+application/x-desktop=os.stipple.install.desktop
+application/vnd.flatpak=io.github.kolunmi.Bazaar.desktop
+application/vnd.flatpak.ref=io.github.kolunmi.Bazaar.desktop

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Restart into Windows
+Comment=Close everything here and start Windows
+Exec=stipple boot windows
+TryExec=/run/stipple/windows
+Icon=stipple-windows
+Categories=System;
+Keywords=windows;restart;reboot;dual boot;

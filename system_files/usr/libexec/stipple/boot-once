@@ -1,0 +1,9 @@
+#!/usr/bin/bash
+# "Next time, start this system": boot-once 0003 | none. Runs as root through pkexec, without a password: whoever sits at the computer can restart it into
+# anything anyway. It only takes the number of an entry that the computer already has.
+export PATH=/usr/bin:/usr/sbin LC_ALL=C
+[[ $# == 1 ]] || exit 2
+if [[ $1 == none ]]; then efibootmgr -q -N 2>/dev/null; exit 0; fi
+[[ $1 =~ ^[0-9A-Fa-f]{4}$ ]] || exit 2
+efibootmgr | grep -qiE "^Boot$1[* ]" || { echo "This computer has no such system."; exit 1; }
+efibootmgr -q -n "$1" || { echo "The computer did not take it."; exit 1; }

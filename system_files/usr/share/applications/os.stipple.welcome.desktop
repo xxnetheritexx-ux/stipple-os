@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome
+Comment=First steps with Stipple
+Exec=stipple welcome
+Icon=stipple-welcome
+Terminal=false
+StartupNotify=true
+Categories=System;
+Keywords=setup;start;

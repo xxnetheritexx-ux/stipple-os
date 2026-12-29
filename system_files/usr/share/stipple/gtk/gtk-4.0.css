@@ -1,0 +1,45 @@
+/* Newer GTK apps (the App Store is one) in the Stipple look. "stipple login" copies this to ~/.config/gtk-4.0/stipple.css. */
+@define-color accent_bg_color #e01b24;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color #ff5a60;
+@define-color window_bg_color #000000;
+@define-color window_fg_color #f2f1ee;
+@define-color view_bg_color #0c0c0d;
+@define-color view_fg_color #f2f1ee;
+@define-color headerbar_bg_color #000000;
+@define-color headerbar_fg_color #f2f1ee;
+@define-color headerbar_border_color #f2f1ee;
+@define-color headerbar_backdrop_color #000000;
+@define-color headerbar_shade_color rgba(242, 241, 238, 0.10);
+@define-color headerbar_darker_shade_color rgba(242, 241, 238, 0.10);
+@define-color sidebar_bg_color #0c0c0d;
+@define-color sidebar_fg_color #f2f1ee;
+@define-color sidebar_backdrop_color #0c0c0d;
+@define-color sidebar_shade_color rgba(0, 0, 0, 0.25);
+@define-color sidebar_border_color rgba(242, 241, 238, 0.08);
+@define-color secondary_sidebar_bg_color #0c0c0d;
+@define-color secondary_sidebar_fg_color #f2f1ee;
+@define-color secondary_sidebar_backdrop_color #0c0c0d;
+@define-color secondary_sidebar_border_color rgba(242, 241, 238, 0.08);
+@define-color card_bg_color #161618;
+@define-color card_fg_color #f2f1ee;
+@define-color card_shade_color rgba(0, 0, 0, 0.36);
+@define-color thumbnail_bg_color #161618;
+@define-color thumbnail_fg_color #f2f1ee;
+@define-color dialog_bg_color #161618;
+@define-color dialog_fg_color #f2f1ee;
+@define-color popover_bg_color #1c1c1f;
+@define-color popover_fg_color #f2f1ee;
+@define-color popover_shade_color rgba(0, 0, 0, 0.36);
+@define-color shade_color rgba(0, 0, 0, 0.36);
+@define-color destructive_bg_color #e01b24;
+@define-color destructive_color #ff5a60;
+
+:root { --window-radius: 13px; --popover-radius: 16px; }
+window.csd { border-radius: 13px; }
+window.maximized, window.fullscreen, .maximized window, .fullscreen window { border-radius: 0; }
+
+button.pill, .card { border-radius: 16px; }
+.title-1, .title-2, .large-title { font-family: "Doto", "Inter", sans-serif; font-weight: 800; letter-spacing: 0; }
+.numeric { font-family: "Space Mono", monospace; }
+scale > trough > highlight { background-color: #e01b24; }

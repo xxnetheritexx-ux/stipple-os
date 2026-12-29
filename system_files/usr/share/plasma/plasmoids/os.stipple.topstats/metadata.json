@@ -1,0 +1,18 @@
+{
+    "KPlugin": {
+        "Id": "os.stipple.topstats",
+        "Name": "Top Bar: Vitals",
+        "Description": "Processor, memory and graphics load",
+        "Icon": "cpu",
+        "Category": "System Information",
+        "License": "GPL-3.0",
+        "Version": "1.0",
+        "Authors": [
+            {
+                "Name": "Stipple OS"
+            }
+        ]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPackageStructure": "Plasma/Applet"
+}

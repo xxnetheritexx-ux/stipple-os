@@ -1,0 +1,11 @@
+[AdaptiveTransparency]
+enabled=false
+
+[ContrastEffect]
+enabled=false
+
+[BlurBehindEffect]
+enabled=false
+
+[Shadow]
+enabled=true

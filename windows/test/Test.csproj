@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Tests for the parts that make decisions. They run on any system: "dotnet run" in this folder. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Lab.cs" />
+    <Compile Include="../src/Iso.cs;../src/Crypt.cs;../src/Entry.cs;../src/Places.cs;../src/Facts.cs;../src/Work.cs;../src/Download.cs" />
+  </ItemGroup>
+</Project>

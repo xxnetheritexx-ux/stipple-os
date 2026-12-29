@@ -1,0 +1,18 @@
+{
+    "KPlugin": {
+        "Id": "os.stipple.topmedia",
+        "Name": "Top Bar: Now",
+        "Description": "Current app and what is playing",
+        "Icon": "stipple-logo",
+        "Category": "Windows and Tasks",
+        "License": "GPL-3.0",
+        "Version": "1.0",
+        "Authors": [
+            {
+                "Name": "Stipple OS"
+            }
+        ]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPackageStructure": "Plasma/Applet"
+}

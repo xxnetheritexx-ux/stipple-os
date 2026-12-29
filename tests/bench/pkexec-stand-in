@@ -1,0 +1,12 @@
+#!/usr/bin/python3
+"""Test bench only: in the virtual PC there is no session that could ask for rights. `serve` runs as root, everything else asks it."""
+import json, os, socket, struct, subprocess, sys
+S = "/run/standin/socket"
+if sys.argv[1:] == ["serve"]:
+    s = socket.socket(socket.AF_UNIX); s.bind(S); os.chmod(S, 0o666); s.listen()
+    while True:
+        c, _ = s.accept(); uid = struct.unpack("3i", c.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))[1]; ask = json.loads(c.makefile("r").readline())
+        r = subprocess.run(ask["argv"], input=ask["stdin"], capture_output=True, text=True, env={"PATH": "/usr/bin:/usr/sbin", "PKEXEC_UID": str(uid)}); print("HELPER", ask["argv"][1:], r.returncode, r.stderr.strip()[-600:], flush=True)
+        c.sendall(json.dumps([r.returncode, r.stdout, r.stderr]).encode()); c.close()
+s = socket.socket(socket.AF_UNIX); s.connect(S); s.sendall(json.dumps({"argv": sys.argv[1:], "stdin": sys.stdin.read()}).encode() + b"\n"); code, out, err = json.loads(b"".join(iter(lambda: s.recv(65536), b"")))
+sys.stdout.write(out); sys.stderr.write(err); sys.exit(code)

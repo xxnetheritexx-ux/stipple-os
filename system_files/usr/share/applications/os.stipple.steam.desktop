@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Games from Windows
+GenericName=Steam games on your Windows drive
+Comment=The Steam games you installed in Windows, without downloading them again
+Exec=stipple steam
+Icon=stipple-windows
+Categories=Game;Settings;
+Keywords=steam;windows;dual boot;ntfs;bitlocker;library;drive;
+StartupNotify=true
+StartupWMClass=os.stipple.steam

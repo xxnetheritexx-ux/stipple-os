@@ -1,0 +1,121 @@
+# Makes the installer: Stipple Setup for Windows, and the installer it downloads (also good for a USB stick).
+# Runs by itself after the first system build, then about once a month. Or press "Run workflow".
+name: Installer
+
+on:
+  workflow_run:
+    workflows: [System]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: installer
+
+permissions:
+  contents: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  plan:
+    name: Is it time for a new one?
+    if: >-
+      github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.head_branch == github.event.repository.default_branch)
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.last.outputs.tag }}
+    steps:
+      - name: Look at the last one
+        id: last
+        env:
+          ASKED: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          last=$(gh release view --json publishedAt --jq .publishedAt 2>/dev/null || true)
+          if [[ $ASKED != true && -n $last && $(date -d "$last" +%s) -gt $(date -d '30 days ago' +%s) ]]; then echo "The last one is from $last. Good enough." >> "$GITHUB_STEP_SUMMARY"; exit; fi
+          tag=v$(date -u +%Y%m%d.%H%M)
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Stipple OS, $(date -u +%-d\ %B\ %Y)" --notes "**[Download Stipple Setup for Windows]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/StippleSetup.exe)** and open it. It gets everything else by itself: you don't need the other files below."
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  setup:
+    name: Stipple Setup for Windows
+    needs: plan
+    if: needs.plan.outputs.tag
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Build
+        run: windows/build.sh "$GITHUB_REPOSITORY"
+      - name: Put it on the release
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: gh release upload "$TAG" windows/out/StippleSetup.exe --clobber
+
+  iso:
+    name: Installer (${{ matrix.graphics }})
+    needs: plan
+    if: needs.plan.outputs.tag
+    runs-on: ubuntu-26.04
+    timeout-minutes: 180
+    permissions:
+      contents: write
+      packages: read
+    strategy:
+      matrix:
+        include:
+          - { graphics: nvidia-open, suffix: '' }
+          - { graphics: nvidia, suffix: -gtx }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Make room
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+        with:
+          remove-codeql: true
+
+      - name: Build
+        env:
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+          SUFFIX: ${{ matrix.suffix }}
+        run: |
+          image="ghcr.io/${OWNER,,}/${REPO,,}${SUFFIX}:latest"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+          mkdir -p output && python3 disk/make.py "$image" > config.toml
+          sudo podman login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
+          sudo podman pull --quiet "$image"
+          sudo podman run --rm --privileged --pull=newer --security-opt label=type:unconfined_t \
+            -v ./config.toml:/config.toml:ro -v ./output:/output -v /var/lib/containers/storage:/var/lib/containers/storage \
+            quay.io/centos-bootc/bootc-image-builder:latest --type anaconda-iso --rootfs btrfs --use-librepo=True --chown "$(id -u):$(id -g)" "$image"
+
+      - name: Put it on the release
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+          SUFFIX: ${{ matrix.suffix }}
+        run: |
+          iso=$(find output -name '*.iso' -print -quit)
+          disk/publish.sh "$iso" "stipple$SUFFIX" "$IMAGE" "$TAG"
+
+  publish:
+    name: Publish
+    needs: [plan, setup, iso]
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.plan.outputs.tag }}
+    steps:
+      - name: Make it the current one
+        run: |
+          gh release edit "$TAG" --draft=false --latest
+          echo "**Done.** Download it here: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest" >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove old ones
+        continue-on-error: true
+        run: |
+          gh release list --limit 100 --json tagName,createdAt --jq 'sort_by(.createdAt) | reverse | .[2:][] | .tagName' | grep -E '^v[0-9]{8}\.[0-9]{4}$' | while read -r old; do gh release delete "$old" --cleanup-tag --yes; done

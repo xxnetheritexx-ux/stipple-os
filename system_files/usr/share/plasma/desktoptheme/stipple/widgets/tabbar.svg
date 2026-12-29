@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="544" height="64" viewBox="0 0 544 64">
+<g id="north-active-tab-topleft" transform="translate(0 0)"><rect width="2" height="2" fill="#000" fill-opacity="0"/></g>
+<g id="north-active-tab-top" transform="translate(6 0)"><rect width="16" height="2" fill="#000" fill-opacity="0"/></g>
+<g id="north-active-tab-topright" transform="translate(26 0)"><rect width="2" height="2" fill="#000" fill-opacity="0"/></g>
+<g id="north-active-tab-left" transform="translate(32 0)"><rect width="2" height="16" fill="#000" fill-opacity="0"/></g>
+<g id="north-active-tab-center" transform="translate(38 0)"><rect width="16" height="16" fill="#000" fill-opacity="0"/></g>
+<g id="north-active-tab-right" transform="translate(58 0)"><rect width="2" height="16" fill="#000" fill-opacity="0"/></g>
+<g id="north-active-tab-bottomleft" transform="translate(64 0)"><rect width="2" height="2" fill="#000" fill-opacity="0"/></g>
+<g id="north-active-tab-bottom" transform="translate(70 0)"><rect width="16" height="2" fill="#000" fill-opacity="0"/><rect width="16" height="2" fill="#e01b24"/></g>
+<g id="north-active-tab-bottomright" transform="translate(90 0)"><rect width="2" height="2" fill="#000" fill-opacity="0"/></g>
+<rect id="north-active-tab-hint-top-margin" x="96" width="4" height="6" fill="#0f0"/>
+<rect id="north-active-tab-hint-right-margin" x="104" width="8" height="4" fill="#0f0"/>
+<rect id="north-active-tab-hint-bottom-margin" x="116" width="4" height="6" fill="#0f0"/>
+<rect id="north-active-tab-hint-left-margin" x="124" width="8" height="4" fill="#0f0"/>
+<g id="south-active-tab-topleft" transform="translate(136 0)"><rect width="2" height="2" fill="#000" fill-opacity="0"/></g>
+<g id="south-active-tab-top" transform="translate(142 0)"><rect width="16" height="2" fill="#000" fill-opacity="0"/><rect width="16" height="2" fill="#e01b24"/></g>
+<g id="south-active-tab-topright" transform="translate(162 0)"><rect width="2" height="2" fill="#000" fill-opacity="0"/></g>
+<g id="south-active-tab-left" transform="translate(168 0)"><rect width="2" height="16" fill="#000" fill-opacity="0"/></g>
+<g id="south-active-tab-center" transform="translate(174 0)"><rect width="16" height="16" fill="#000" fill-opacity="0"/></g>
+<g id="south-active-tab-right" transform="translate(194 0)"><rect width="2" height="16" fill="#000" fill-opacity="0"/></g>
+<g id="south-active-tab-bottomleft" transform="translate(200 0)"><rect width="2" height="2" fill="#000" fill-opacity="0"/></g>
+<g id="south-active-tab-bottom" transform="translate(206 0)"><rect width="16" height="2" fill="#000" fill-opacity="0"/></g>
+<g id="south-active-tab-bottomright" transform="translate(226 0)"><rect width="2" height="2" fill="#000" fill-opacity="0"/></g>
+<rect id="south-active-tab-hint-top-margin" x="232" width="4" height="6" fill="#0f0"/>
+<rect id="south-active-tab-hint-right-margin" x="240" width="8" height="4" fill="#0f0"/>
+<rect id="south-active-tab-hint-bottom-margin" x="252" width="4" height="6" fill="#0f0"/>
+<rect id="south-active-tab-hint-left-margin" x="260" width="8" height="4" fill="#0f0"/>
+<g id="east-active-tab-topleft" transform="translate(272 0)"><rect width="2" height="2" fill="#000" fill-opacity="0"/></g>
+<g id="east-active-tab-top" transform="translate(278 0)"><rect width="16" height="2" fill="#000" fill-opacity="0"/></g>
+<g id="east-active-tab-topright" transform="translate(298 0)"><rect width="2" height="2" fill="#000" fill-opacity="0"/></g>
+<g id="east-active-tab-left" transform="translate(304 0)"><rect width="2" height="16" fill="#000" fill-opacity="0"/><rect width="2" height="16" fill="#e01b24"/></g>
+<g id="east-active-tab-center" transform="translate(310 0)"><rect width="16" height="16" fill="#000" fill-opacity="0"/></g>
+<g id="east-active-tab-right" transform="translate(330 0)"><rect width="2" height="16" fill="#000" fill-opacity="0"/></g>
+<g id="east-active-tab-bottomleft" transform="translate(336 0)"><rect width="2" height="2" fill="#000" fill-opacity="0"/></g>
+<g id="east-active-tab-bottom" transform="translate(342 0)"><rect width="16" height="2" fill="#000" fill-opacity="0"/></g>
+<g id="east-active-tab-bottomright" transform="translate(362 0)"><rect width="2" height="2" fill="#000" fill-opacity="0"/></g>
+<rect id="east-active-tab-hint-top-margin" x="368" width="4" height="6" fill="#0f0"/>
+<rect id="east-active-tab-hint-right-margin" x="376" width="8" height="4" fill="#0f0"/>
+<rect id="east-active-tab-hint-bottom-margin" x="388" width="4" height="6" fill="#0f0"/>
+<rect id="east-active-tab-hint-left-margin" x="396" width="8" height="4" fill="#0f0"/>
+<g id="west-active-tab-topleft" transform="translate(408 0)"><rect width="2" height="2" fill="#000" fill-opacity="0"/></g>
+<g id="west-active-tab-top" transform="translate(414 0)"><rect width="16" height="2" fill="#000" fill-opacity="0"/></g>
+<g id="west-active-tab-topright" transform="translate(434 0)"><rect width="2" height="2" fill="#000" fill-opacity="0"/></g>
+<g id="west-active-tab-left" transform="translate(440 0)"><rect width="2" height="16" fill="#000" fill-opacity="0"/></g>
+<g id="west-active-tab-center" transform="translate(446 0)"><rect width="16" height="16" fill="#000" fill-opacity="0"/></g>
+<g id="west-active-tab-right" transform="translate(466 0)"><rect width="2" height="16" fill="#000" fill-opacity="0"/><rect width="2" height="16" fill="#e01b24"/></g>
+<g id="west-active-tab-bottomleft" transform="translate(472 0)"><rect width="2" height="2" fill="#000" fill-opacity="0"/></g>
+<g id="west-active-tab-bottom" transform="translate(478 0)"><rect width="16" height="2" fill="#000" fill-opacity="0"/></g>
+<g id="west-active-tab-bottomright" transform="translate(498 0)"><rect width="2" height="2" fill="#000" fill-opacity="0"/></g>
+<rect id="west-active-tab-hint-top-margin" x="504" width="4" height="6" fill="#0f0"/>
+<rect id="west-active-tab-hint-right-margin" x="512" width="8" height="4" fill="#0f0"/>
+<rect id="west-active-tab-hint-bottom-margin" x="524" width="4" height="6" fill="#0f0"/>
+<rect id="west-active-tab-hint-left-margin" x="532" width="8" height="4" fill="#0f0"/>
+</svg>
