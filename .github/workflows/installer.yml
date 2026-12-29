@@ -40,7 +40,17 @@ jobs:
           # a draft is what a run left behind that went wrong: there is never more than one at work
           gh release list --limit 100 --json tagName,isDraft --jq '.[] | select(.isDraft) | .tagName' | grep -E '^v[0-9]{8}\.[0-9]{4}$' | while read -r old; do gh release delete "$old" --yes; done
           tag=v$(date -u +%Y%m%d.%H%M)
-          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Stipple OS, $(date -u +%-d\ %B\ %Y)" --notes "**[Download Stipple Setup for Windows]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/StippleSetup.exe)** and open it. It gets everything else by itself: you don't need the other files below."
+          home=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY
+          cat > notes.md <<END
+          **[Download Stipple Setup for Windows]($home/releases/download/$tag/StippleSetup.exe)** and open it. It gets everything else by itself: you don't need the other files below.
+
+          1. Back up the files you can't lose first.
+          2. Windows warns about the program, because it isn't signed: *More info*, then *Run anyway*.
+          3. Follow its pages. Take a photo of the last one before you restart.
+
+          [All steps, a USB stick, and how to remove it again]($home#install-it-next-to-windows)
+          END
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Stipple OS, $(date -u +%-d\ %B\ %Y)" --notes-file notes.md
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
   setup:
