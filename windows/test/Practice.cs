@@ -79,6 +79,7 @@ namespace Stipple
             foreach (var p in Think.Places(facts)) Say("      place: " + p.Name + " on " + p.Disk.name + ", " + Think.Size(p.Least) + " to " + Think.Size(p.Room));
             Say("      in front of it: " + RealPc.Person + ", keyboard " + RealPc.Keyboard);
             Ok("there is a place for Stipple", Think.Places(facts).Count > 0); Ok("nothing is there yet", work.Where(facts) == Here.Nothing);
+            string said; Ok("the download gets along with connections that go quiet or only trickle", Quiet.Survived(out said), said);
             var all = Think.Places(facts); if (!all.Any(p => p.From != null && p.From.letter == "C")) Say("      drive C: can't get smaller here, so that part is not tried on this machine"); for (var i = 0; i < all.Count; i++) Round(i, small, i == all.Count - 1 ? project : null);
         }
 

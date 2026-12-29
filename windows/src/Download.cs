@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -23,16 +24,19 @@ namespace Stipple
         public Action<long, bool> Progress = delegate { };                   // bytes that are there; and whether the connection is gone at the moment
         public int Patience = 12;                                            // how often in a row it may fail, with longer and longer waits in between
         public Func<int, int> Wait = failed => Math.Min(30, 1 << Math.Min(failed, 5)) * 1000;
+        public int Silence = 30000;                                          // milliseconds without a single byte: then the connection is dead, even if nobody says so. The speed is looked at just as often
+        const int Slowest = 10000;                                           // bytes a second. A connection that only trickles is as good as none: a new one usually has the old speed again
+        long best;                                                           // bytes a second
 
         /// <summary>home: the address of the project's releases, with a slash at the end.</summary>
         public Download(string home, string folder) { this.home = home; this.folder = folder; }
 
-        static HttpWebRequest Ask(string address, long from)
+        static HttpWebRequest Ask(string address, long from, int silence = 30000)
         {
 #pragma warning disable SYSLIB0014
             var request = (HttpWebRequest)WebRequest.Create(address);
 #pragma warning restore SYSLIB0014
-            request.UserAgent = "Stipple-Setup"; request.Timeout = 30000; request.ReadWriteTimeout = 30000; request.AllowAutoRedirect = true;
+            request.UserAgent = "Stipple-Setup"; request.Timeout = request.ReadWriteTimeout = silence; request.AllowAutoRedirect = true;
             if (from > 0) request.AddRange(from);
             return request;
         }
@@ -78,18 +82,28 @@ namespace Stipple
             {
                 var have = File.Exists(file) ? new FileInfo(file).Length : 0; if (have > piece.size) { File.Delete(file); have = 0; }
                 Progress(before + have, false); if (have == piece.size) return;
+                var request = Ask(address, have, Silence); var clock = new Stopwatch(); long came = 0, look = 0, then = 0;
                 try
                 {
-                    using (var answer = (HttpWebResponse)Ask(address, have).GetResponse())
+                    using (var answer = (HttpWebResponse)request.GetResponse())
                     {
                         if (have > 0 && answer.StatusCode != HttpStatusCode.PartialContent) have = 0;                                                 // it starts from the front again
                         using (var from = answer.GetResponseStream()) using (var to = new FileStream(file, have > 0 ? FileMode.Append : FileMode.Create, FileAccess.Write, FileShare.None))
-                            for (int got; (got = from.Read(buffer, 0, buffer.Length)) > 0;)
+                        {
+                            clock.Start();
+                            try
                             {
-                                if (Stop()) throw new OperationCanceledException();
-                                to.Write(buffer, 0, got); have += got; failed = 0; Progress(before + have, false);
-                                if (have > piece.size) break;
+                                for (int got; have <= piece.size && (got = from.Read(buffer, 0, buffer.Length)) > 0;)
+                                {
+                                    if (Stop()) throw new OperationCanceledException();
+                                    to.Write(buffer, 0, got); have += got; came += got; Progress(before + have, false);
+                                    var now = clock.ElapsedMilliseconds; if (now - look < Silence) continue;
+                                    var speed = (came - then) * 1000 / (now - look); if (speed < Math.Max(Slowest, best / 20) && have < piece.size) { best /= 4; throw new IOException("The connection has become very slow."); }
+                                    best = Math.Max(best, speed); look = now; then = came;
+                                }
                             }
+                            catch { request.Abort(); throw; }                                                                                          // otherwise Windows waits for the rest of it, and allows only two at a time
+                        }
                     }
                     if (have == piece.size) return;
                     throw new IOException("The connection was closed.");
@@ -97,7 +111,8 @@ namespace Stipple
                 catch (Exception e) when (e is WebException || e is IOException && !Full(e))
                 {
                     if (Stop()) throw new OperationCanceledException();
-                    if (++failed > Patience) throw new Trouble("The internet connection was lost. Try again later: what is here already is kept.", e);
+                    failed = came > 0 && came * 1000 >= Slowest * Math.Max(1, clock.ElapsedMilliseconds) ? 1 : failed + 1;
+                    if (failed > Patience) throw new Trouble("The internet connection was lost. Try again later: what is here already is kept.", e);
                     Progress(before + (File.Exists(file) ? new FileInfo(file).Length : 0), true);
                     for (var left = Wait(failed); left > 0 && !Stop(); left -= 200) Thread.Sleep(200);
                 }

@@ -120,7 +120,8 @@ static class Whole
         if (!File.Exists(image))
         {
             var home = $"https://github.com/{image}/releases/"; var all = Download.Look(home, name); Console.WriteLine($"{all.tag}: {Think.Size(all.size)} in {all.parts.Count} pieces, {all.image}");
-            var begin = DateTime.UtcNow; images = new Download(home, to + ".download").Get(all).ToArray(); Console.WriteLine($"here after {(DateTime.UtcNow - begin).TotalSeconds:0} s, and all checksums are right");
+            var begin = DateTime.UtcNow; var load = new Download(home, to + ".download"); long last = 0; load.Progress = (n, gone) => { if (gone || n - last >= 1000000000) { last = n; Console.WriteLine($"{Think.Size(n)} after {(DateTime.UtcNow - begin).TotalSeconds:0} s{(gone ? ", and a new connection" : "")}"); } };
+            images = load.Get(all).ToArray(); Console.WriteLine($"here after {(DateTime.UtcNow - begin).TotalSeconds:0} s, and all checksums are right");
         }
         Scripts.Fresh("", 1, 100000, 5, 8); var pc = new PretendPc(to); var work = new Work(pc); var facts = Scripts.Look(); var place = Think.Places(facts)[0]; Console.WriteLine($"{place.Name}: {Think.Size(place.Least)} to {Think.Size(place.Room)}");
         work.Prepare(facts, place, place.Room, new Answers { language = "de_DE.UTF-8", keyboard = "de", timezone = "Europe/Berlin", name = "alex", full = "Alex Müller", password = Crypt.Scramble("stipple") }, images); work.Install();
