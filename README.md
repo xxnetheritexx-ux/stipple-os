@@ -56,7 +56,7 @@ There are two builds. **stipple** is for GTX 16, RTX 20 and newer, and for AMD a
 4. Choose how much room Stipple gets. Windows keeps the rest, and your files stay where they are.
 5. Choose a name and a password. If your drive is locked with BitLocker, write down the recovery key that it shows you.
 6. It downloads about 7 GB and prepares everything. **Take a photo of the last page**, then press *Restart and install*.
-7. Stipple installs itself, asks nothing and restarts. If Secure Boot is on, a **blue screen** appears once and waits for you. Choose with the arrow keys and Enter: *Enroll MOK*, *Continue*, *Yes*. Type `universalblue` (it stays invisible), then choose *Reboot*.
+7. Stipple installs itself, asks nothing and restarts. If Secure Boot is on, a **blue screen** appears once and waits for you. Choose with the arrow keys and Enter: *Enroll MOK*, *Continue*, *Yes*. Type `universalblue` (it stays invisible), then choose *Reboot*. The first start takes a few minutes, and the PC may restart by itself once more.
 
 ![Stipple Setup](docs/setup.jpg)
 
@@ -65,6 +65,8 @@ From then on, the PC asks at every start which system you want:
 ![The menu at the start](docs/start-menu.jpg)
 
 If Windows starts again by itself in step 7, open Stipple Setup once more, or press F8, F11 or F12 right after switching the PC on and choose *Install Stipple OS*.
+
+If the screen stays black for more than 5 minutes in step 7, hold the power button until the PC is off, and switch it on again: Windows starts as always. Open Stipple Setup, press *Restart and install* once more, and in the list choose the line with *simple picture*.
 
 **To remove it:** open *Stipple Setup* in Windows and choose *Remove Stipple*. Windows gets its room back.
 

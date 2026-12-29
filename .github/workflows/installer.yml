@@ -1,5 +1,6 @@
 # Makes the installer: Stipple Setup for Windows, and the installer it downloads (also good for a USB stick).
 # Runs by itself after the first system build, then about once a month. Or press "Run workflow".
+# A new one only gets published after a complete practice installation on a virtual PC. Until then, and if that fails, the last one stays.
 name: Installer
 
 on:
@@ -14,7 +15,7 @@ on:
         default: false
 
 concurrency:
-  group: installer
+  group: installer${{ inputs.practise && '-practise' || '' }}
 
 permissions:
   contents: read
@@ -57,37 +58,6 @@ jobs:
           END
           gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Stipple OS, $(date -u +%-d\ %B\ %Y)" --notes-file notes.md
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-
-  practise:
-    name: Practise (${{ matrix.name }})
-    if: github.event_name == 'workflow_dispatch' && inputs.practise
-    runs-on: ubuntu-26.04
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix:
-        name: [stipple, stipple-gtx]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Make room
-        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
-      - name: Can it run a virtual PC?
-        run: |
-          sudo modprobe -a loop btrfs ext4 vfat || true
-          ls -l /dev/kvm
-      - name: What Stipple Setup does, on a pretend PC
-        env:
-          NAME: ${{ matrix.name }}
-        run: tests/bench/practise.sh make "$GITHUB_REPOSITORY" "$NAME"
-      - name: The installer at work
-        run: tests/bench/practise.sh install
-      - name: What is on the disk now
-        run: tests/bench/practise.sh judge
-      - name: The first start
-        run: tests/bench/practise.sh first
-      - name: Pictures of it, as text
-        if: always()
-        run: tests/bench/practise.sh text
 
   setup:
     name: Stipple Setup for Windows
@@ -160,9 +130,62 @@ jobs:
         if: failure()
         run: sudo dmesg | grep -vE "audit.*(ALLOWED|STATUS)" | tail -40; df -h /; free -m
 
+  # A complete installation with each of them, on a virtual PC next to a pretend Windows, up to the desktop. Only what passes this gets published.
+  practise:
+    name: Practise (${{ matrix.name }}, ${{ matrix.screen }})
+    needs: [plan, iso]
+    if: ${{ !cancelled() && (inputs.practise || needs.iso.result == 'success') }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    permissions:
+      contents: write                                                            # only so that it can see the unfinished release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: stipple, screen: pictures }
+          - { name: stipple-gtx, screen: pictures }
+          - { name: stipple, screen: text }                                      # when the installer's pictures don't start on a PC, it goes on like this
+    env:
+      NAME: ${{ matrix.name }}
+      TAG: ${{ needs.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Make room
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+      - name: Can it run a virtual PC?
+        run: |
+          sudo modprobe -a loop btrfs ext4 vfat || true
+          ls -l /dev/kvm
+      - name: What Stipple Setup does, on a pretend PC
+        run: |
+          what=$GITHUB_REPOSITORY; new=$RUNNER_TEMP/new.iso
+          if [[ -n $TAG ]]; then
+            gh release download "$TAG" --pattern "$NAME.iso.*" --pattern "$NAME.json" --dir "$RUNNER_TEMP"
+            cat "$RUNNER_TEMP/$NAME".iso.* > "$new"; rm "$RUNNER_TEMP/$NAME".iso.*; what=$new
+            echo "$(jq -r .sha256 "$RUNNER_TEMP/$NAME.json")  $new" | sha256sum --check
+          fi
+          tests/bench/practise.sh make "$what" "$NAME"; rm -f "$new"
+      - name: The installer at work
+        run: tests/bench/practise.sh install ${{ matrix.screen }}
+      - name: What is on the disk now
+        run: tests/bench/practise.sh judge
+      - name: The first start
+        run: tests/bench/practise.sh first
+      - name: Pictures of it, as text
+        if: ${{ !cancelled() && (failure() || inputs.practise) }}
+        run: tests/bench/practise.sh text
+      - name: Pictures of it
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: practice-${{ matrix.name }}-${{ matrix.screen }}
+          path: tests/bench/practise/shots
+          retention-days: 14
+
   publish:
     name: Publish
-    needs: [plan, setup, iso]
+    needs: [plan, setup, iso, practise]
     runs-on: ubuntu-26.04
     permissions:
       contents: write

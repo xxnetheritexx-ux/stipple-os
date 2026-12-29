@@ -244,8 +244,8 @@ def first():
         print("      ", state if pc.alive() else "the PC restarted by itself", f"after {time.time() - begin:.0f} s", flush=True)
         if pc.alive(): break
         time.sleep(3)                                                            # the base system sets options for this PC at the very first start, and then it restarts
-    # this one can't work on a system whose own files can't be changed. It fails on every Fedora of this kind, and nothing depends on it
-    failed = [l.split()[0] for l in shell.ask("systemctl --failed --plain --no-legend --no-pager", 30 * SLOW)[1].splitlines() if l.strip()]; ok("every service runs", not set(failed) - {"systemd-remount-fs.service"}, failed)
+    # the first one can't work on a system whose own files can't be changed: it fails on every Fedora of this kind, and nothing depends on it. The others miss their graphics card here
+    failed = [l.split()[0] for l in shell.ask("systemctl --failed --plain --no-legend --no-pager", 30 * SLOW)[1].splitlines() if l.strip()]; ok("every service runs", not set(failed) - {"systemd-remount-fs.service", "nvidia-cdi-refresh.service", "nvidia-cdi-refresh.path"}, failed)
     for f in failed: print(shell.ask(f"journalctl -b -u {f} -o cat --no-pager | tail -6", 30 * SLOW)[1])
     said = shell.ask("mokutil --sb-state; mokutil --list-enrolled | grep Subject:; uname -r; cat /proc/cmdline", 30 * SLOW)[1]; print(said); ok("Secure Boot is on", "SecureBoot enabled" in said); ok("the PC trusts the key", "ublue kernel" in said)
     said = shell.ask("modprobe nvidia; modinfo -F version nvidia", 60 * SLOW)[1]; ok("the NVIDIA driver may start (and finds no card here)", "No such device" in said, said.replace("\n", " / "))
@@ -274,8 +274,9 @@ def text():
     """Writes the pictures to the screen as text, smaller: for places where nothing else can be got out of a machine."""
     import base64, io
     from PIL import Image
+    real = sorted(pathlib.Path("/shots").glob("install-real-*.png")); some = set(real[1:6] + real[6::5] + real[-2:])                       # one every 30 seconds: that is a lot
     for f in sorted(pathlib.Path("/shots").glob("install-*.png")):
-        if f.name.startswith("install-real-") and f != sorted(f.parent.glob("install-real-*.png"))[-1]: continue
+        if f in real and f not in some: continue
         out = io.BytesIO(); Image.open(f).convert("RGB").save(out, "JPEG", quality=70); code = base64.b64encode(out.getvalue()).decode(); print("PICTURE", f.stem)
         for i in range(0, len(code), 4000): print("P:" + code[i:i + 4000])
 
@@ -306,6 +307,7 @@ def judge():
                 knows = sorted(p.name for p in (etc.parent / "usr/lib/locale").iterdir()); want = "de_DE.UTF-8" if any(n.startswith(("de_DE", "locale-archive")) for n in knows) else "C.UTF-8"      # the installer falls back when the system does not know a language
                 ok("language", want in (etc / "locale.conf").read_text(), (etc / "locale.conf").read_text().strip() + f" (this system knows {', '.join(knows)})")
                 ok("keyboard", "de" in (etc / "vconsole.conf").read_text(), (etc / "vconsole.conf").read_text().replace("\n", " ")); ok("time zone", os.readlink(etc / "localtime").endswith("Europe/Berlin"), os.readlink(etc / "localtime"))
+                wants = etc / "systemd/system/default.target"; ok("it starts with the desktop", not wants.is_symlink() or os.readlink(wants).endswith("graphical.target"), os.readlink(wants) if wants.is_symlink() else "")
                 ok("nobody signs in as root", next(l for l in (etc / "shadow").read_text().splitlines() if l.startswith("root:")).split(":")[1][:1] in "!*"); print("       origin:", next(iter(etc.parent.parent.glob("*.origin"))).read_text().replace("\n", " "))
                 for log in at.glob("**/log/stipple-*.log"): print(f"--- {log.name}\n{log.read_text()[-1500:]}")
         finally: subprocess.run(["umount", at]); sh("losetup", "-d", loop)

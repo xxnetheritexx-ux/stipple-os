@@ -63,4 +63,5 @@ def test_settings_for_the_iso():
     import tomllib
     made = subprocess.run(["python3", str(ROOT / "disk/make.py"), "ghcr.io/someone/stipple-os:latest"], capture_output=True, text=True, check=True).stdout; script = tomllib.loads(made)["customizations"]["installer"]["kickstart"]["contents"]
     assert "registry ghcr.io/someone/stipple-os:latest\n" in script and script.count("%end") == 4 and script.index("set sysroot.bootloader none") > script.index("\n%pre-install ") and "clearpart --none" in script and "KICKSTART" not in made
+    assert "\nbootloader --append=\"bluetooth.disable_ertm=1\"\n" in script and script.index("rm -f /etc/systemd/system/default.target") > script.index("\n%post ")      # no extra restart, and always a desktop
     assert subprocess.run(["python3", str(ROOT / "disk/make.py"), "ghcr.io/x/y:latest; reboot"], capture_output=True).returncode

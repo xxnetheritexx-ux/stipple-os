@@ -248,7 +248,7 @@ namespace Stipple
 
         void Ready()
         {
-            var page = new Page("READY", "With the next restart, Stipple installs itself. It asks nothing, and the PC restarts once more at the end."); var blue = facts.secure; var y = 184;
+            var page = new Page("READY", "With the next restart, Stipple installs itself and asks nothing. After that, the PC may restart by itself once or twice more."); var blue = facts.secure; var y = 184;
             if (blue)
             {
                 var box = page.Put(new Box(), 40, y, 920, 274); page.Put(new Caps("Take a photo of this page"), 32, 26, 500, 18, box); page.Put(new Words("Once, a blue screen asks whether you trust Stipple. It speaks English and waits for you. Choose these, one after the other.", 13.5, Style.Dim), 32, 50, 850, 22, box); var n = 0;
@@ -256,6 +256,7 @@ namespace Stipple
                 y += 286;
             }
             page.Put(new Row("windows", "If Windows starts instead", "Open “Stipple” in the start menu again, or press F8, F11 or F12 right after switching on and choose “Install Stipple OS”."), 40, y, 920, 62);
+            page.Put(new Row("monitor", "If the screen stays black for 5 minutes", "Switch the PC off and on. In Windows, open “Stipple” again and restart. Then choose the line with “simple picture”."), 40, y + 70, 920, 62);
             page.Next = page.Button("Restart and install", "red", "restart", () => Then(work.Install)); page.Button("Later", "plain", "", window.Close); page.Button("Undo everything", "plain", "undo", () => Remove(Here.Ready), true); window.Show(page);
         }
 

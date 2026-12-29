@@ -12,6 +12,9 @@ ANSWERS
 
 %include /tmp/stipple.ks
 
+# Bazzite adds this at the very first start (game controllers with Bluetooth need it), and restarts the PC for it. Here it is there from the beginning.
+bootloader --append="bluetooth.disable_ertm=1"
+
 %pre-install --erroronfail --log=/tmp/stipple-room.log
 # The partition that a PC starts from is shared: Windows' files are on it, maybe those of another Linux, and the menu that Stipple Setup starts us with.
 # If any of them has a grub.cfg, ostree takes it for its own, wants to write a new one, can't, and the whole installation ends there. "none" stops that.
@@ -22,6 +25,11 @@ ostree config --repo=/mnt/sysimage/ostree/repo set sysroot.bootloader none
 
 %post --erroronfail --log=/var/log/stipple-install.log
 set -u
+# When the installer's own pictures don't start on a PC, it goes on with text, and then it makes a system that only shows text too.
+# Without its link the system does what it was made for: it starts with the desktop.
+rm -f /etc/systemd/system/default.target
+echo "starts with $(systemctl get-default)"
+
 # from now on updates come from here
 bootc switch --mutate-in-place --transport registry IMAGE
 

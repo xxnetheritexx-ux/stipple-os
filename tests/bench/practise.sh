@@ -1,7 +1,7 @@
 #!/bin/bash
 # A complete installation on a virtual PC with Secure Boot, next to a pretend Windows, the way it goes on a real one. One step after the other:
 #   practise.sh make WHAT NAME    what Stipple Setup does on a PC. WHAT is an installer (.iso), or OWNER/REPO for the published one. NAME is stipple or stipple-gtx
-#   practise.sh install           the installer at work
+#   practise.sh install [text]    the installer at work, as on a real PC. With "text": without pictures, the way it goes on when they don't start
 #   practise.sh judge             what is on the disk now
 #   practise.sh first             the blue screen, the start menu, the password, the desktop
 #   practise.sh text              the pictures of all that, as text for the log
@@ -24,8 +24,9 @@ END
         docker run -d --name stipple-bench --privileged -v /dev:/dev -v "$PWD:/src:ro" -v "$work:/var/bench" -v "$work/shots:/shots" stipple-bench sleep infinity
         bench build /var/bench/pc; sudo rm -rf "$work/pc"; df -h "$work" | tail -1 ;;
     install)
-        bench run real "${2:-5400}" console=tty0 console=ttyS0 inst.text
-        docker exec stipple-bench tail -c 3000 /var/bench/install/serial-real.txt | tr -d '\000\r' | sed -E 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | grep -v '^\s*$' | tail -25 ;;
+        words=(); if [[ ${2:-} == text ]]; then words=(console=tty0 console=ttyS0 inst.text); fi
+        bench run real 3600 "${words[@]}"
+        docker exec stipple-bench tail -c 3000 /var/bench/install/serial-real.txt | tr -d '\000\r' | sed -E 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | grep -v '^\s*$' | tail -25 || true ;;
     judge | first | text) bench "$1" ;;
     *) sed -n '2,/^set/{/^#/p}' "$0"; exit 2 ;;
 esac
