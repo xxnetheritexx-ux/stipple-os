@@ -31,7 +31,7 @@ static class Test
     {
         if (args.Length > 0 && args[0] == "iso") return Iso(args[1], args.Skip(2).ToArray());
         if (args.Length > 0 && args[0] == "entry") { File.WriteAllBytes(args[1], new Entry { Name = "Install Stipple OS", File = args[6], Partition = int.Parse(args[2]), Start = ulong.Parse(args[3]), Size = ulong.Parse(args[4]), Id = new Guid(args[5]) }.ToBytes()); return 0; }
-        if (args.Length > 0 && args[0] == "rehearse") return Whole.Rehearse(args[1], args[2]);
+        if (args.Length > 0 && args[0] == "rehearse") return Whole.Rehearse(args[1], args[2], args.Length > 3 ? args[3] : "stipple");
         Passwords(); Entries(); Names(); Rooms(); Checks(); Json(); Broken(); Loading.All((what, got, want) => Same(what, got, want));
         if (Scripts.Shell == null) Console.WriteLine("no PowerShell here: the scripts are not tested");
         else { if (args.Length == 0 || args[0] == "scripts") Scripts.All((what, got, want) => Same(what, got, want)); if (args.Length == 0 || args[0] == "good") Whole.All((what, got, want) => Same(what, got, want), 1); if (args.Length == 0 || args[0] == "more") Whole.All((what, got, want) => Same(what, got, want), 3); if (args.Length == 0 || args[0] == "bad") Whole.All((what, got, want) => Same(what, got, want), 2); }

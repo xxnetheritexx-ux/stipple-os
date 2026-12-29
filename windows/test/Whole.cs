@@ -112,11 +112,18 @@ static class Whole
         }
     }
 
-    /// <summary>rehearse IMAGE FOLDER: does the work on a pretend PC and leaves everything for tests/bench/install.py, which makes a virtual PC of it.</summary>
-    public static int Rehearse(string image, string to)
+    /// <summary>rehearse IMAGE FOLDER: does the work on a pretend PC and leaves everything for tests/bench/install.py, which makes a virtual PC of it.
+    /// IMAGE can also be OWNER/REPO: then the installer comes from there, the way everybody gets it. A third word chooses the other one: stipple-gtx.</summary>
+    public static int Rehearse(string image, string to, string name)
     {
+        var images = new[] { image };
+        if (!File.Exists(image))
+        {
+            var home = $"https://github.com/{image}/releases/"; var all = Download.Look(home, name); Console.WriteLine($"{all.tag}: {Think.Size(all.size)} in {all.parts.Count} pieces, {all.image}");
+            var begin = DateTime.UtcNow; images = new Download(home, to + ".download").Get(all).ToArray(); Console.WriteLine($"here after {(DateTime.UtcNow - begin).TotalSeconds:0} s, and all checksums are right");
+        }
         Scripts.Fresh("", 1, 100000, 5, 8); var pc = new PretendPc(to); var work = new Work(pc); var facts = Scripts.Look(); var place = Think.Places(facts)[0]; Console.WriteLine($"{place.Name}: {Think.Size(place.Least)} to {Think.Size(place.Room)}");
-        work.Prepare(facts, place, place.Room, new Answers { language = "de_DE.UTF-8", keyboard = "de", timezone = "Europe/Berlin", name = "alex", full = "Alex Müller", password = Crypt.Scramble("stipple") }, new[] { image }); work.Install();
+        work.Prepare(facts, place, place.Room, new Answers { language = "de_DE.UTF-8", keyboard = "de", timezone = "Europe/Berlin", name = "alex", full = "Alex Müller", password = Crypt.Scramble("stipple") }, images); work.Install();
         File.Copy(Scripts.state, Path.Combine(to, "state.json"), true); File.WriteAllText(Path.Combine(to, "notes.json"), pc.Notes);
         File.WriteAllText(Path.Combine(to, "vars.json"), new JsonObject { ["version"] = 2, ["variables"] = new JsonArray(pc.List.Select(v => (JsonNode)new JsonObject { ["name"] = v.Key, ["guid"] = "8be4df61-93ca-11d2-aa0d-00e098032b8c", ["attr"] = 7, ["data"] = Convert.ToHexString(v.Value).ToLower() }).ToArray()) }.ToJsonString());
         Console.WriteLine(File.ReadAllText(Path.Combine(to, "notes.json"))); return 0;
