@@ -1,0 +1,65 @@
+# Stipple Setup on a real Windows. GitHub throws the machine away afterwards, so everything is done for real there. Only the restart is left out.
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    paths: [windows/**, .github/workflows/windows.yml]
+  pull_request:
+    paths: [windows/**, .github/workflows/windows.yml]
+  workflow_dispatch:
+    inputs:
+      real:
+        description: With the real installer from the newest release
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  practice:
+    name: ${{ matrix.like }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { like: Like Windows 11, machine: windows-2025 }
+          - { like: Like Windows 10, machine: windows-2022 }
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Build
+        run: |
+          dotnet build windows/StippleSetup.csproj -c Release -v quiet --nologo -p:Lab=yes "-p:Project=$env:GITHUB_REPOSITORY" -o built
+          exit $LASTEXITCODE
+
+      - name: A second drive, because the first one can be too full
+        run: |
+          'create vdisk file=C:\practice.vhdx maximum=200000 type=expandable', 'attach vdisk', 'convert gpt', 'create partition primary', 'format fs=ntfs quick label=Practice', 'assign letter=P' | Set-Content disk.txt -Encoding ascii
+          diskpart /s disk.txt | Select-Object -Last 3
+          Get-Disk | Format-Table Number, FriendlyName, BusType, PartitionStyle, Size | Out-String
+          Get-Partition | Format-Table DiskNumber, PartitionNumber, DriveLetter, Offset, Size, GptType | Out-String -Width 160
+
+      - name: Practise
+        env:
+          REAL: ${{ inputs.real }}
+        run: |
+          $words = @('practice', "$pwd\report.txt", "$pwd\windows\test\small.iso"); if ($env:REAL -eq 'true') { $words += $env:GITHUB_REPOSITORY }
+          $p = Start-Process built\StippleSetup.exe -ArgumentList $words -PassThru; $null = $p.Handle; $p.WaitForExit()
+          Get-Content report.txt -Encoding UTF8
+          "ended with $($p.ExitCode)"; exit $p.ExitCode
+
+      - name: The drives are in order
+        run: |
+          foreach ($letter in 'C', 'P') { $said = Repair-Volume -DriveLetter $letter -Scan; "${letter}: $said"; if ("$said" -ne 'NoErrorsFound') { $wrong = $true } }
+          if ($wrong) { exit 1 }
+
+      - name: The program's own log
+        if: failure()
+        run: if (Test-Path "$env:ProgramFiles\Stipple\setup.log") { Get-Content "$env:ProgramFiles\Stipple\setup.log" -Encoding UTF8 }

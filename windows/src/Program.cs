@@ -29,6 +29,7 @@ namespace Stipple
             Style.Load();
 #if LAB
             if (words.Length > 1 && words[0] == "pictures") return Lab.Pictures(words[1]);
+            if (words.Length > 2 && words[0] == "practice") return Practice.Run(words[1], words[2], words.Length > 3 ? words[3] : null);
 #endif
             bool alone; using (new Mutex(true, @"Global\StippleSetup", out alone))
             {
