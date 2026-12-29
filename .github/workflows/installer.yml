@@ -37,6 +37,8 @@ jobs:
         run: |
           last=$(gh release view --json publishedAt --jq .publishedAt 2>/dev/null || true)
           if [[ $ASKED != true && -n $last && $(date -d "$last" +%s) -gt $(date -d '30 days ago' +%s) ]]; then echo "The last one is from $last. Good enough." >> "$GITHUB_STEP_SUMMARY"; exit; fi
+          # a draft is what a run left behind that went wrong: there is never more than one at work
+          gh release list --limit 100 --json tagName,isDraft --jq '.[] | select(.isDraft) | .tagName' | grep -E '^v[0-9]{8}\.[0-9]{4}$' | while read -r old; do gh release delete "$old" --yes; done
           tag=v$(date -u +%Y%m%d.%H%M)
           gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Stipple OS, $(date -u +%-d\ %B\ %Y)" --notes "**[Download Stipple Setup for Windows]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/StippleSetup.exe)** and open it. It gets everything else by itself: you don't need the other files below."
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
@@ -90,9 +92,11 @@ jobs:
           mkdir -p output && python3 disk/make.py "$image" > config.toml
           sudo podman login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
           sudo podman pull --quiet "$image"
+          # The builder looks for the packages of the installer itself under the system's name, and it doesn't know this one. So it gets told: Fedora's own server, same version.
+          fedora="https://dl.fedoraproject.org/pub/fedora/linux/releases/$(sudo podman run --rm "$image" sh -c '. /usr/lib/os-release; echo "$VERSION_ID"')/Everything/x86_64/os/"
           sudo podman run --rm --privileged --pull=newer --security-opt label=type:unconfined_t \
             -v ./config.toml:/config.toml:ro -v ./output:/output -v /var/lib/containers/storage:/var/lib/containers/storage \
-            quay.io/centos-bootc/bootc-image-builder:latest --type anaconda-iso --rootfs btrfs --use-librepo=True --chown "$(id -u):$(id -g)" "$image"
+            quay.io/centos-bootc/bootc-image-builder:latest --type anaconda-iso --rootfs btrfs --use-librepo=True --force-repo "$fedora" --chown "$(id -u):$(id -g)" "$image"
 
       - name: Put it on the release
         env:
