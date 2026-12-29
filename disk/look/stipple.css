@@ -19,7 +19,8 @@ AnacondaSpokeWindow #nav-box { background-color: #0c0c0e; background-image: none
 #anaconda-name-label { font-family: "Stipple Dots", "Noto Sans"; font-weight: 400; font-size: 27px; }
 #anaconda-distro-label { font-family: "Stipple Mono", "Noto Sans"; font-size: 12px; color: #96959a; }
 #anaconda-beta-label { font-family: "Stipple Mono", "Noto Sans"; font-size: 12px; color: #f23a42; }
-AnacondaSpokeSelector, AnacondaSpokeSelector.gtkstyle-fallback { background-color: transparent; color: #f2f1ee; }
+AnacondaSpokeSelector, AnacondaSpokeSelector.gtkstyle-fallback, AnacondaSpokeSelector:disabled, AnacondaSpokeSelector.gtkstyle-fallback:disabled { background-color: transparent; color: #f2f1ee; }
+AnacondaSpokeSelector:disabled label { color: #6b6a70; }
 AnacondaSpokeSelector image { background-color: #eceae5; border-radius: 13px; padding: 8px; }          /* these icons are always dark: that needs paper */
 #anaconda-spoke-selector-title { font-weight: 600; }
 #anaconda-spoke-selector-status { color: #96959a; }
@@ -42,12 +43,18 @@ switch, switch:backdrop { background-image: none; background-color: #212124; bor
 switch:checked, switch:checked:backdrop { background-image: none; background-color: #e01b24; }
 *:link, *:link:backdrop, label link, label link:backdrop { color: #f23a42; }
 
+/* the bar at the bottom, when something is missing or wrong */
+infobar, infobar:backdrop, infobar.info box, infobar.warning box, infobar.question box, infobar.info > revealer > box, infobar.warning > revealer > box, infobar.question > revealer > box { background-image: none; background-color: #212124; border: none; }
+infobar.error box, infobar.error > revealer > box { background-image: none; background-color: #e01b24; border: none; }
+infobar.info label, infobar.warning label, infobar.question label, infobar.error label, infobar image { color: #f2f1ee; }
+
 /* what goes on, and what is typed or chosen */
 spinner { color: #e01b24; }
 progressbar.horizontal > trough, progressbar.horizontal > trough:backdrop { background-image: none; background-color: #28282c; border: none; border-radius: 3px; min-height: 6px; }
 progressbar.horizontal > trough > progress, progressbar.horizontal > trough > progress:backdrop { background-image: none; background-color: #e01b24; border: none; border-radius: 3px; min-height: 6px; }
 entry, .view, .view text, textview text, entry:backdrop, .view:backdrop, .view text:backdrop, textview text:backdrop { background-image: none; background-color: #0c0c0e; color: #f2f1ee; }
 entry, entry:backdrop { border: 1px solid #28282c; border-radius: 12px; box-shadow: none; }
-entry:focus { border-color: #e01b24; }
+entry:focus { border-color: #e01b24; box-shadow: none; }
+levelbar block.filled, levelbar block.filled.low, levelbar block.filled.high, levelbar block.filled.full { background-color: #f2f1ee; border-color: #f2f1ee; }
 frame > border, scrolledwindow { border-color: #28282c; }
 row:selected, .view:selected, .view:selected:backdrop, treeview.view:selected, treeview.view:selected:focus, treeview.view:selected:backdrop, .view text selection, .view text selection:focus, entry selection, entry selection:focus { background-image: none; background-color: #e01b24; color: #ffffff; }
