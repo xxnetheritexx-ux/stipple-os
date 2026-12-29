@@ -13,6 +13,10 @@ on:
         description: With the real installer from the newest release
         type: boolean
         default: true
+      practise:
+        description: Practise, too, and don't only go through the window
+        type: boolean
+        default: true
       show:
         description: Write the pictures into the log, as text
         type: boolean
@@ -32,6 +36,8 @@ jobs:
           - { like: Like Windows 10, machine: windows-2022 }
     runs-on: ${{ matrix.machine }}
     timeout-minutes: 60
+    env:
+      ALL: ${{ github.event_name != 'workflow_dispatch' || inputs.practise }}
     defaults:
       run:
         shell: powershell
@@ -52,6 +58,7 @@ jobs:
           Get-Partition | Format-Table DiskNumber, PartitionNumber, DriveLetter, Offset, Size, GptType | Out-String -Width 160
 
       - name: Practise
+        if: env.ALL == 'true'
         env:
           REAL: ${{ inputs.real }}
         run: |
@@ -61,6 +68,7 @@ jobs:
           "ended with $($p.ExitCode)"; exit $p.ExitCode
 
       - name: The drives are in order
+        if: env.ALL == 'true'
         run: |
           $letters = [regex]::Matches((Get-Content report.txt -Raw), '==== .*\((\w):\)') | ForEach-Object { $_.Groups[1].Value }
           foreach ($letter in $letters) { $said = Repair-Volume -DriveLetter $letter -Scan; "${letter}: $said"; if ("$said" -ne 'NoErrorsFound') { $wrong = $true } }
@@ -68,6 +76,7 @@ jobs:
 
       # the script refuses everything that is not a USB stick. For this practice, only that one word is different.
       - name: Make a USB stick, or something like one
+        if: env.ALL == 'true'
         run: |
           'create vdisk file=C:\stick.vhdx maximum=40000 type=expandable', 'attach vdisk', 'convert mbr noerr', 'create partition primary', 'format fs=exfat quick label=Old', 'assign letter=S' | Set-Content stick.txt -Encoding ascii
           diskpart /s stick.txt | Select-Object -Last 3
