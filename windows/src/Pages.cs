@@ -253,7 +253,7 @@ namespace Stipple
             var box = page.Put(new Box(), 40, 184, 920, 274); page.Put(new Caps("Take a photo of this page"), 32, 26, 500, 18, box); page.Put(new Words("Once, a blue screen asks whether you trust Stipple. It speaks English and waits for you. Choose these, one after the other.", 13.5, Style.Dim), 32, 50, 850, 22, box); var n = 0;
             foreach (var step in new[] { "Enroll MOK", "Continue", "Yes", "universalblue", "Reboot" }) { int column = n % 3, line = n / 3; page.Put(new Numbered(n + 1, step, n == 3 ? "type this password, it stays invisible" : "arrow keys, then Enter"), 32 + column * 288, 92 + line * 84, 276, 74, box); n++; }
             page.Put(new Row("windows", "If Windows starts instead", "Open “Stipple” in the start menu again, or press F8, F11 or F12 right after switching on and choose “Install Stipple OS”."), 40, 470, 920, 62);
-            page.Put(new Row("monitor", "If the screen stays black for 20 minutes (before that, it may still be installing)", "Switch the PC off and on. In Windows, open “Stipple” again and restart. Then choose the line with “simple picture”."), 40, 540, 920, 62);
+            page.Put(new Row("monitor", "If nothing changes on the screen for 20 minutes (before that, it may still be installing)", "Switch the PC off and on. In Windows, open “Stipple” again and restart. Then choose the line with “simple picture”."), 40, 540, 920, 62);
             page.Next = page.Button("Restart and install", "red", "restart", () => Then(work.Install)); page.Button("Later", "plain", "", window.Close); page.Button("Undo everything", "plain", "undo", () => Remove(Here.Ready), true); window.Show(page);
         }
 

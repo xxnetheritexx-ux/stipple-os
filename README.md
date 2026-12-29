@@ -66,7 +66,7 @@ From then on, the PC asks at every start which system you want:
 
 If Windows starts again by itself in step 7, open Stipple Setup once more, or press F8, F11 or F12 right after switching the PC on and choose *Install Stipple OS*.
 
-If the screen stays black for more than 20 minutes in step 7 (before that, it may still be installing itself), hold the power button until the PC is off, and switch it on again: Windows starts as always. Open Stipple Setup, press *Restart and install* once more, and in the list choose the line with *simple picture*.
+If nothing changes on the screen for more than 20 minutes in step 7 (before that, it may still be installing itself), hold the power button until the PC is off, and switch it on again: Windows starts as always. Open Stipple Setup, press *Restart and install* once more, and in the list choose the line with *simple picture*.
 
 **To remove it:** open *Stipple Setup* in Windows and choose *Remove Stipple*. Windows gets its room back.
 
@@ -78,7 +78,7 @@ For a PC without Windows, or a second drive. Stipple Setup can make the stick (*
 cat stipple.iso.* > stipple.iso
 ```
 
-Write `stipple.iso` to a stick with Fedora Media Writer or Ventoy and start the PC from it. **This way asks which disk to use, and it erases what you give it.**
+Write `stipple.iso` to a stick with Fedora Media Writer or Ventoy and start the PC from it. **This way asks which disk to use, and it erases what you give it.** If text at the start stands still, press Enter.
 
 ## After the first start
 

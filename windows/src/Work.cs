@@ -140,13 +140,14 @@ namespace Stipple
             return iso;
         }
 
-        /// <summary>The menu at the start of the installer. The line that starts Linux is the image's own, without the long test of the disc (this is not a disc).</summary>
+        /// <summary>The menu at the start of the installer. The line that starts Linux is the image's own, without the long test of the disc (this is not a disc),
+        /// and without the boot animation: it shows nothing here, and once in a while the start freezes on it (it reads what systemd asked the screen for. Fixed in systemd 262.2, the installer has 262).</summary>
         public static string Menu(string own, bool stick)
         {
             var lines = own.Split('\n').Select(l => l.Trim()).ToList(); Func<string, string> line = word => lines.FirstOrDefault(l => l.StartsWith(word + " ") || l.StartsWith(word + "\t"));
             string kernel = line("linux"), start = line("initrd");
             if (kernel == null || start == null || !kernel.Contains("inst.ks=")) throw new Trouble("The installer has an unknown way to start.");
-            kernel = string.Join(" ", kernel.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries).Where(w => w != "rd.live.check"));
+            kernel = string.Join(" ", kernel.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries).Where(w => w != "rd.live.check").Concat(new[] { "rd.plymouth=0", "plymouth.enable=0" }));
             return string.Join("\n", new[]
             {
                 "# Made by Stipple Setup.", "insmod part_gpt", "insmod fat", "insmod all_video", "set gfxpayload=keep", "set timeout=5", "set default=0",
