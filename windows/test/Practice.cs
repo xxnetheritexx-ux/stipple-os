@@ -72,6 +72,7 @@ namespace Stipple
 
         static void All(string small, string project)
         {
+            Style.Load(); Say("      fonts: " + Style.Fonts);
             // these machines are rather full, and Windows' own drive matters most
             Think.Smallest = 25 * Think.GB; Ok("Windows starts with UEFI", RealPc.Uefi); var facts = Look(); Say("the look at the PC took until now"); Say(Facts.Write(facts).Replace("\"keys\":[", "\"keys\":[…"));
             foreach (var v in Think.Check(facts, 7 * Think.GB)) Say("      " + v.Level + ": " + v.Title + " | " + v.Text);

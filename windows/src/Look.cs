@@ -32,30 +32,35 @@ namespace Stipple
         public static float Scale = 1;
         public static int S(double n) { return (int)Math.Round(n * Scale); }
 
-        static readonly PrivateFontCollection fonts = new PrivateFontCollection();
+        /// <summary>Every font in a collection of its own: Windows has its own idea of which ones belong together, and what they are called then.</summary>
+        static readonly Dictionary<string, PrivateFontCollection> fonts = new Dictionary<string, PrivateFontCollection>();
         static readonly Dictionary<string, Font> made = new Dictionary<string, Font>();
         static readonly Dictionary<string, string[]> letters = new Dictionary<string, string[]>(), glyphs = new Dictionary<string, string[]>();
         [DllImport("gdi32.dll")] static extern IntPtr AddFontMemResourceEx(IntPtr data, uint size, IntPtr zero, out uint count);
 
         public static void Load()
         {
-            foreach (var name in new[] { "sans.ttf", "sans-bold.ttf", "mono.ttf" })
+            foreach (var name in new[] { "sans", "sans-bold", "mono" })
             {
-                var data = Own.Bytes(name); var memory = Marshal.AllocCoTaskMem(data.Length); Marshal.Copy(data, 0, memory, data.Length);        // Windows reads it for as long as the program runs
-                uint count; AddFontMemResourceEx(memory, (uint)data.Length, IntPtr.Zero, out count); fonts.AddMemoryFont(memory, data.Length);
+                var data = Own.Bytes(name + ".ttf"); var memory = Marshal.AllocCoTaskMem(data.Length); Marshal.Copy(data, 0, memory, data.Length);        // Windows reads it for as long as the program runs
+                uint count; AddFontMemResourceEx(memory, (uint)data.Length, IntPtr.Zero, out count); fonts[name] = new PrivateFontCollection(); fonts[name].AddMemoryFont(memory, data.Length);
             }
             foreach (var line in Own.Text("dots.txt").Split('\n').Select(l => l.TrimEnd('\r').Split('\t')).Where(l => l.Length == 3)) (line[0] == "F" ? letters : glyphs)[line[1]] = line[2].Split('/');
         }
 
-        static Font Get(string family, double size)
+        static Font Get(string name, double size)
         {
-            Font font; var key = family + size;
-            if (!made.TryGetValue(key, out font)) { var own = fonts.Families.FirstOrDefault(f => f.Name == family); made[key] = font = own != null ? new Font(own, (float)(size * Scale), FontStyle.Regular, GraphicsUnit.Pixel) : new Font("Segoe UI", (float)(size * Scale), family.EndsWith("Bold") ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel); }
-            return font;
+            Font font; var key = name + size; if (made.TryGetValue(key, out font)) return font;
+            var own = fonts[name].Families.FirstOrDefault(); var bold = name.EndsWith("bold"); var style = own == null ? bold ? FontStyle.Bold : FontStyle.Regular : new[] { FontStyle.Regular, FontStyle.Bold, FontStyle.Italic }.FirstOrDefault(own.IsStyleAvailable);
+            return made[key] = own != null ? new Font(own, (float)(size * Scale), style, GraphicsUnit.Pixel) : new Font("Segoe UI", (float)(size * Scale), style, GraphicsUnit.Pixel);
         }
-        public static Font Sans(double size) { return Get("Stipple Sans", size); }
-        public static Font Bold(double size) { return Get("Stipple Sans Bold", size); }
-        public static Font Mono(double size) { return Get("Stipple Mono", size); }
+        public static Font Sans(double size) { return Get("sans", size); }
+        public static Font Bold(double size) { return Get("sans-bold", size); }
+        public static Font Mono(double size) { return Get("mono", size); }
+#if LAB
+        /// <summary>For the practice's report.</summary>
+        public static string Fonts { get { return string.Join(", ", fonts.Select(f => f.Key + ": " + string.Join(" and ", f.Value.Families.Select(o => o.Name + " " + string.Join("/", new[] { FontStyle.Regular, FontStyle.Bold }.Where(o.IsStyleAvailable)))))); } }
+#endif
 
         static StringFormat Format(bool wrap, StringAlignment across, StringAlignment down) { return new StringFormat(StringFormat.GenericTypographic) { FormatFlags = StringFormatFlags.NoClip | (wrap ? 0 : StringFormatFlags.NoWrap), Trimming = wrap ? StringTrimming.Word : StringTrimming.EllipsisCharacter, Alignment = across, LineAlignment = down }; }
         public static SizeF Measure(string text, Font font, float width = 100000) { using (var b = new Bitmap(1, 1)) using (var g = Graphics.FromImage(b)) using (var f = Format(width < 100000, StringAlignment.Near, StringAlignment.Near)) { g.TextRenderingHint = TextRenderingHint.AntiAlias; var size = g.MeasureString(text, font, new SizeF(width, 100000), f); return new SizeF((float)Math.Ceiling(size.Width) + 1, (float)Math.Ceiling(size.Height)); } }
