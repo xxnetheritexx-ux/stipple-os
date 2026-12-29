@@ -11,11 +11,11 @@ $go = @(foreach ($guid in @($plan.remove)) {
 })
 foreach ($guid in $go) { Remove-Partition -DiskNumber $n -PartitionNumber (The-Part $n $guid).PartitionNumber -Confirm:$false; Say @{ step = 'removed'; guid = $guid } }
 if ($plan.part) {
-    # the drive may grow up to the end of the room, if nothing else is in between
-    $p = The-Part $n $plan.part; $end = [int64]$plan.to
+    # the drive may grow up to the end of the room, if nothing else is in between. It can have ended a bit later than a full megabyte: then up to there.
+    $p = The-Part $n $plan.part; $end = [Math]::Max([int64]$plan.to, [int64]$p.Offset + [int64]$plan.size)
     foreach ($other in Parts $n) { if ($other.Offset -ge $p.Offset + $p.Size -and $other.Offset -lt $end) { $end = [int64]$other.Offset } }
     $most = [int64](Get-PartitionSupportedSize -DiskNumber $n -PartitionNumber $p.PartitionNumber).SizeMax
-    $size = [Math]::Min($most, [int64]($end - $p.Offset)); $size -= $size % 1MB
+    $size = [Math]::Min($most, [int64]($end - $p.Offset)); if ($size -ne [int64]$plan.size) { $size -= $size % 1MB }
     if ($size -gt $p.Size) { Resize-Partition -DiskNumber $n -PartitionNumber $p.PartitionNumber -Size ([uint64]$size) }
 }
 Say @{ step = 'done' }

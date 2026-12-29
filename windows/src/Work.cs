@@ -34,7 +34,7 @@ namespace Stipple
     public sealed class Notes
     {
         [DataMember] public string step = "", disk = "", part = "", installer = "";      // step: "room" while things are being made, then "ready". part: the drive that got smaller. installer: its partition
-        [DataMember] public long from, end;                                  // the room that was made
+        [DataMember] public long from, end, size;                            // the room that was made, and how large the drive was before that
         [DataMember] public bool fast, utc;                                  // how it was before: "fast start", and the clock
     }
 
@@ -183,7 +183,7 @@ namespace Stipple
             {
                 var iso = Look(pieces); var menu = Menu(iso.Text("EFI/BOOT/grub.cfg"), false);
                 var plan = Think.Make(place, wanted, Think.Installer(iso.Total));
-                var notes = new Notes { step = "room", disk = plan.disk, part = plan.part, from = plan.from, end = place.End, fast = facts.fast, utc = facts.utc }; Save(notes);
+                var notes = new Notes { step = "room", disk = plan.disk, part = plan.part, from = plan.from, end = place.End, size = plan.part == "" ? 0 : place.From.size, fast = facts.fast, utc = facts.utc }; Save(notes);
                 pc.Log("plan " + Facts.Write(plan));
                 try
                 {
@@ -315,7 +315,7 @@ namespace Stipple
             {
                 var remove = ours.Concat(inside.Where(p => Same(p.guid, notes.installer))).OrderByDescending(p => p.offset).Select(p => p.guid).ToList();
                 var part = disk.parts.Any(p => Same(p.guid, notes.part)) ? notes.part : "";
-                Run("undo", new Order { disk = disk.guid, map = disk.Map, remove = remove, installer = notes.installer, part = part, from = notes.from, to = notes.end });
+                Run("undo", new Order { disk = disk.guid, map = disk.Map, remove = remove, installer = notes.installer, part = part, from = notes.from, to = notes.end, size = part == "" ? 0 : notes.size });
             }
             Run("settings", new Order { what = "back", fast = notes.fast, utc = notes.utc });
             Save(null);

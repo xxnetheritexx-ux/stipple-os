@@ -5,11 +5,11 @@ function Log($what) { $script:state.log += @($what); Keep }
 function Disk-Of($n) { @($script:state.disks | Where-Object { $_.Number -eq $n })[0] }
 function Part-Of($n, $p) { $x = @((Disk-Of $n).Parts | Where-Object { $_.PartitionNumber -eq $p })[0]; if (!$x) { throw 'No MSFT_Partition objects found' }; $x }
 function Fail($command) { if ($script:state.fail -eq $command) { $script:state.fail = ''; Keep; throw "$command failed on purpose" } }
-function Get-Disk([int]$Number = -1) { foreach ($d in $script:state.disks | Where-Object { $Number -lt 0 -or $_.Number -eq $Number }) { $d | Add-Member LargestFreeExtent ([uint64]([int64]$d.Size - 1MB - (End-Of $d))) -Force; $d } }
+function Get-Disk([int]$Number = -1) { foreach ($d in $script:state.disks | Where-Object { $Number -lt 0 -or $_.Number -eq $Number }) { $d | Add-Member LargestFreeExtent ([uint64][Math]::Max(0L, [int64]$d.Size - 1MB - (End-Of $d))) -Force; $d } }
 function End-Of($d) { $end = 1MB; foreach ($o in $d.Parts) { if ($o -and $o.Offset + $o.Size -gt $end) { $end = $o.Offset + $o.Size } }; $end }
 function Get-Partition([int]$DiskNumber, $ErrorAction) { $d = Disk-Of $DiskNumber; if (!@($d.Parts).Count) { throw 'No MSFT_Partition objects found' }; foreach ($p in $d.Parts) { $c = $p.PSObject.Copy(); $c | Add-Member DiskNumber $DiskNumber -Force; $c.DriveLetter = if ($p.DriveLetter) { [char]$p.DriveLetter } else { [char]0 }; $c.Offset = [uint64]$p.Offset; $c.Size = [uint64]$p.Size; $c } }
 function Get-Volume([Parameter(ValueFromPipeline)]$Partition) { process { $p = Part-Of $Partition.DiskNumber $Partition.PartitionNumber; if ($p.FileSystem) { [pscustomobject]@{ FileSystem = $p.FileSystem; FileSystemLabel = $p.Label; SizeRemaining = [uint64]$p.Free } } } }
-function Room-After($n, $p) { $d = Disk-Of $n; $next = [int64]$d.Size - 1MB; foreach ($o in $d.Parts) { if ($o.Offset -gt $p.Offset -and $o.Offset -lt $next) { $next = $o.Offset } }; $next }
+function Room-After($n, $p) { $d = Disk-Of $n; $next = [int64]$d.Size - 33 * 512; foreach ($o in $d.Parts) { if ($o.Offset -gt $p.Offset -and $o.Offset -lt $next) { $next = $o.Offset } }; $next }
 function Get-PartitionSupportedSize([int]$DiskNumber, [int]$PartitionNumber) { Fail 'Get-PartitionSupportedSize'; $p = Part-Of $DiskNumber $PartitionNumber; if ($p.FileSystem -ne 'NTFS') { throw 'The specified object is not managed by the Storage service' }; [pscustomobject]@{ SizeMin = [uint64]$p.Min; SizeMax = [uint64]((Room-After $DiskNumber $p) - $p.Offset) } }
 function Resize-Partition([int]$DiskNumber, [int]$PartitionNumber, [uint64]$Size) {
     Fail 'Resize-Partition'; $p = Part-Of $DiskNumber $PartitionNumber
