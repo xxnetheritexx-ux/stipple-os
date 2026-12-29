@@ -1,7 +1,8 @@
 #!/bin/bash
 # A complete installation on a virtual PC next to a pretend Windows, the way it goes on a real one. One step after the other:
 #   practise.sh make WHAT NAME [off]    what Stipple Setup does on a PC. WHAT is an installer (.iso), or OWNER/REPO for the published one. NAME is stipple or stipple-gtx. "off": Secure Boot is off
-#   practise.sh install [HOW]     the installer at work, as on a real PC. "text": without pictures, the way it goes on when they don't start. "simple": the line for a screen that stays black
+#   practise.sh starts COUNT [WORDS…]         does the installer always get going? Only its beginning, again and again. WORDS go into its start line, or out of it with a "-" in front
+#   practise.sh install [HOW] [WORDS…]        the installer at work, as on a real PC. "text": without pictures, the way it goes on when they don't start. "simple": the line for a screen that stays black
 #   practise.sh judge             what is on the disk now
 #   practise.sh first             the blue screen, the start menu, the password, the desktop
 #   practise.sh text              the pictures of all that, as text for the log
@@ -23,8 +24,9 @@ RUN dnf -y -q install --setopt=install_weak_deps=False qemu-system-x86-core edk2
 END
         docker run -d --name stipple-bench --privileged -v /dev:/dev -v "$PWD:/src:ro" -v "$work:/var/bench" -v "$work/shots:/shots" stipple-bench sleep infinity
         bench build /var/bench/pc $secure; sudo rm -rf "$work/pc"; df -h "$work" | tail -1 ;;
+    starts) bench "$@" ;;
     install)
-        words=(); case ${2:-} in text) words=(console=tty0 console=ttyS0 inst.text) ;; simple) words=(simple) ;; esac
+        words=("${@:3}"); case ${2:-} in text) words+=(console=tty0 console=ttyS0 inst.text) ;; simple) words+=(simple) ;; esac
         bench run real 3600 "${words[@]}"
         docker exec stipple-bench tail -c 3000 /var/bench/install/serial-real.txt | tr -d '\000\r' | sed -E 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | grep -v '^\s*$' | tail -25 || true ;;
     judge | first | text) bench "$1" ;;

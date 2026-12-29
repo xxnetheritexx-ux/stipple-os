@@ -2,7 +2,8 @@
 """Test bench only (as root, in the bench): the whole installation next to a pretend Windows, in a virtual PC with Secure Boot.
 
     install.py build FOLDER [off]    off: with Secure Boot turned off. FOLDER comes from "Test rehearse" (windows/test): what Stipple Setup does on a PC, but on a pretend one
-    install.py run NAME LIMIT [KERNEL WORDS…]     starts it, takes a picture now and then, waits for the end (watch NAME LIMIT: goes on watching)
+    install.py starts COUNT [WORDS…] only the beginning of the installer, again and again: does it always get going?
+    install.py run NAME LIMIT [WORDS…]            starts it, takes a picture now and then, waits for the end (watch NAME LIMIT: goes on watching). WORDS go into the start line, or out of it with a "-" in front
     install.py key NAME KEYS…, type NAME TEXT, shot NAME      for the running PC. While run or watch is active: wish key KEYS…, wish type TEXT, wish shot
     install.py judge                 looks at the disk afterwards
     install.py first                 the first starts of what was installed, the way a person does it: blue screen, password, desktop, menu, Windows. And a look inside
@@ -16,6 +17,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 
 sys.dont_write_bytecode = True
@@ -83,21 +85,22 @@ def windows(esp):
 
 
 def words(more):
-    """Adds words to the installer's start line, only for this run. The word "simple" is none for the installer: it takes the second line of the list, the one for a screen that stays black."""
+    """Adds words to the installer's start line, or takes them away ("-word"). The word "simple" is none for the installer: it takes the second line of the list, the one for a screen that stays black."""
     at = next(p for p in json.loads((W / "before.json").read_text())["disk"]["Parts"] if p["GptType"].strip("{}").lower() == EFI)["Offset"]; image = f"{DISK}@@{at}"
     first = W / "grub-first.cfg"                                                 # as the Windows program wrote it
     if not first.exists(): first.write_text(subprocess.run(["mtype", "-i", image, "::/EFI/StippleSetup/grub.cfg"], capture_output=True, text=True, check=True).stdout)
-    if more == ["simple"]: text, n = re.subn(r"^set default=0$", "set default=1", first.read_text(), flags=re.M); assert n == 1, "the list looks different"
-    else: text, n = re.subn(r"^(\s*linux .*?inst\.ks=\S+)", lambda m: m[1] + " " + " ".join(more), first.read_text(), flags=re.M); assert n == 2, "the start line looks different"
+    text, add, away = first.read_text(), [w for w in more if w != "simple" and not w.startswith("-")], [w[1:] for w in more if w.startswith("-")]
+    if "simple" in more: text, n = re.subn(r"^set default=0$", "set default=1", text, flags=re.M); assert n == 1, "the list looks different"
+    text, n = re.subn(r"^\s*linux .*\binst\.ks=.*$", lambda m: " ".join([w for w in m[0].rstrip().split(" ") if w not in away] + add), text, flags=re.M); assert n == 2, "the start line looks different"
     (W / "grub.cfg").write_text(text); sh("mcopy", "-o", "-i", image, W / "grub.cfg", "::/EFI/StippleSetup/grub.cfg")
 
 
 class PC:
     """The running virtual PC, seen from outside. It keeps running when this script ends."""
-    def __init__(self, name): self.name, self.serial, self.shots = name, W / f"serial-{name}.txt", 0; self.attach()
+    def __init__(self, name, at=W): self.name, self.at, self.serial, self.shots = name, at, at / f"serial-{name}.txt", 0; self.attach()
     def attach(self):
         for _ in range(300):
-            try: self.s = socket.socket(socket.AF_UNIX); self.s.connect(str(W / "q")); break
+            try: self.s = socket.socket(socket.AF_UNIX); self.s.connect(str(self.at / "q")); break
             except OSError: time.sleep(0.1)
         self.f = self.s.makefile("rw"); self.f.readline(); self.do("qmp_capabilities")
     def do(self, what, **args):
@@ -130,11 +133,11 @@ class PC:
     def alive(self): return subprocess.run(["pgrep", "-f", f"^qemu-system-x86_64.*file={DISK}"], stdout=subprocess.DEVNULL).returncode == 0
 
 
-def start(name, more):
+def start(name, more, at=W, disk=""):
     if more: words(more)
-    for old in "q", "s": (W / old).unlink(missing_ok=True)
-    subprocess.Popen(["qemu-system-x86_64", "-machine", "q35,smm=on", "-global", "driver=cfi.pflash01,property=secure,value=on", "-accel", "kvm" if FAST else "tcg,thread=multi", "-cpu", "max", "-smp", "4", "-m", "5G", "-nodefaults", "-display", "none", "-device", "VGA,edid=on,xres=1280,yres=800", "-drive", f"if=pflash,format=raw,unit=0,readonly=on,file={OVMF}/OVMF_CODE.secboot.fd", "-drive", f"if=pflash,format=raw,unit=1,file={W}/vars.fd",
-                      "-drive", f"file={DISK},format=raw,if=none,id=d,cache=unsafe,discard=unmap", "-device", "virtio-blk-pci,drive=d", "-serial", f"file:{W}/serial-{name}.txt", "-serial", f"unix:{W}/s,server=on,wait=off", "-qmp", f"unix:{W}/q,server=on,wait=off", "-device", "qemu-xhci", "-device", "usb-kbd", "-nic", "none", "-no-reboot"], stdout=open(W / "qemu.txt", "w"), stderr=subprocess.STDOUT, start_new_session=True)
+    for old in "q", "s": (at / old).unlink(missing_ok=True)
+    return subprocess.Popen(["qemu-system-x86_64", "-machine", "q35,smm=on", "-global", "driver=cfi.pflash01,property=secure,value=on", "-accel", "kvm" if FAST else "tcg,thread=multi", "-cpu", "max", "-smp", "4", "-m", "5G", "-nodefaults", "-display", "none", "-device", "VGA,edid=on,xres=1280,yres=800", "-drive", f"if=pflash,format=raw,unit=0,readonly=on,file={OVMF}/OVMF_CODE.secboot.fd", "-drive", f"if=pflash,format=raw,unit=1,file={at}/vars.fd",
+                      "-drive", f"file={DISK},format=raw,if=none,id=d,cache=unsafe,discard=unmap{disk}", "-device", "virtio-blk-pci,drive=d", "-serial", f"file:{at}/serial-{name}.txt", "-serial", f"unix:{at}/s,server=on,wait=off", "-qmp", f"unix:{at}/q,server=on,wait=off", "-device", "qemu-xhci", "-device", "usb-kbd", "-nic", "none", "-no-reboot"], stdout=open(at / "qemu.txt", "w"), stderr=subprocess.STDOUT, start_new_session=True)
 
 
 def watch(name, limit):
@@ -155,6 +158,34 @@ def do(pc, what, *rest):
     elif what == "type": pc.type(" ".join(rest) + "\n")
     elif what == "german": pc.german(" ".join(rest) + "\n")
     elif what == "shot": pc.do("screendump", filename=f"/shots/install-{pc.name}-now.png", format="png")
+
+
+def starts(count, more):
+    """A freeze that comes once in twenty times doesn't show in one installation. So: only the beginning, again and again, three PCs side by side, and nothing stays on their disks.
+    It got going when the installer writes to the disk for the first time. When it doesn't, the kernel says who waits for what, and then the Enter key gets a try."""
+    from concurrent.futures import ThreadPoolExecutor
+    words([*more, "earlycon=uart8250,io,0x3f8,115200n8", "keep_bootcon", "sysrq_always_enabled"])      # the kernel talks to the serial port, but nobody else gets to know that there is one
+    def one(n):
+        name = f"still-{n:03d}"; at = pathlib.Path(tempfile.mkdtemp(prefix="start-", dir=W)); shutil.copy(W / "vars.fd", at / "vars.fd"); begin = time.time(); p = start(name, [], at, ",snapshot=on"); pc = PC(name, at); told = []
+        def going(limit):
+            end = time.time() + limit * SLOW
+            while time.time() < end and p.poll() is None:
+                if any(d["stats"]["wr_operations"] for d in pc.do("query-blockstats").get("return", []) if d.get("device") == "d"): return True
+                time.sleep(1)
+            return False
+        good = going(240); took = time.time() - begin
+        if not good:
+            told.append("the PC went off" if p.poll() is not None else "it stands still"); pc.shot()
+            for k in "9", "w", "l", "t": pc.key("alt-sysrq-" + k); time.sleep(6)
+            tasks = re.split(r"(?m)^[^\n]{0,60}?(?=task:\S)", pc.serial.read_text(errors="replace").replace("\r", "")); told.append(f"{len(tasks) - 1} tasks")
+            told += [x[:2500] for x in tasks[1:] if re.match(r"task:(systemd|plymouth|systemctl|anaconda)", x)][:12]
+            pc.key("ret"); told.append(f"Enter {'helps' if going(120) else 'does not help'}"); pc.shot()
+        if p.poll() is None: pc.do("quit"); p.wait(30)
+        shutil.rmtree(at); return n, good, took, told
+    with ThreadPoolExecutor(3 if FAST else 1) as pool: got = list(pool.map(one, range(count)))
+    words([]); still = [g for g in got if not g[1]]; times = sorted(g[2] for g in got if g[1])
+    for n, _, _, told in still: print(f"--- start {n}:", *told, sep="\n")
+    print(f"{'BAD  ' if still else 'good '} {count - len(still)} of {count} starts got going" + (f", after {times[0]:.0f} to {times[-1]:.0f} s" if times else "")); sys.exit(1 if still else 0)
 
 
 def files(offset, path="/"):
@@ -249,6 +280,7 @@ def first():
     failed = [l.split()[0] for l in shell.ask("systemctl --failed --plain --no-legend --no-pager", 30 * SLOW)[1].splitlines() if l.strip()]; ok("every service runs", not set(failed) - {"systemd-remount-fs.service", "nvidia-cdi-refresh.service", "nvidia-cdi-refresh.path"}, failed)
     for f in failed: print(shell.ask(f"journalctl -b -u {f} -o cat --no-pager | tail -6", 30 * SLOW)[1])
     said = shell.ask("mokutil --sb-state; mokutil --list-enrolled | grep Subject:; uname -r; cat /proc/cmdline", 30 * SLOW)[1]; print(said); secure = json.loads((W / "before.json").read_text())["secure"]; ok("Secure Boot is " + ("on" if secure else "off"), f"SecureBoot {'enabled' if secure else 'disabled'}" in said); ok("the PC trusts the key", "ublue kernel" in said); ok("the graphics card may do everything", "nomodeset" not in said)
+    ok("the start has its own picture", not re.search(r"\b(rd\.plymouth|plymouth\.enable)=0", said))      # the installer does without one, and that must not be passed on
     said = shell.ask("modprobe nvidia; modinfo -F version nvidia", 60 * SLOW)[1]; ok("the NVIDIA driver may start (and finds no card here)", "No such device" in said, said.replace("\n", " / "))
     print(shell.ask("rpm-ostree status -b | head -8", 90 * SLOW)[1])
     said = shell.ask("ls /boot/grub2/stipple; grep -h '^set default\\|^set timeout=\\|^menuentry\\|efi' /boot/grub2/stipple/menu.cfg; efibootmgr", 60 * SLOW)[1]; print(said); ok("the menu for the next start has Windows in it", 'menuentry "$windows"' in said)
@@ -318,6 +350,7 @@ def judge():
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
     if what == "build": build(rest[0], rest[1:] != ["off"])
+    elif what == "starts": starts(int(rest[0]), rest[1:])
     elif what == "run": start(rest[0], rest[2:]); watch(rest[0], int(rest[1]))
     elif what == "watch": watch(rest[0], int(rest[1]))
     elif what in ("key", "type", "shot"): do(PC(rest[0]), what, *rest[1:])

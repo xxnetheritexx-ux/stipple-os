@@ -13,9 +13,15 @@ on:
         description: Only practise with the published installer, on a virtual PC, and make nothing new
         type: boolean
         default: false
+      starts:
+        description: Only for practising. Start the installer this many times on each machine, and nothing else
+        default: ''
+      words:
+        description: Only for practising. Words for the installer's start line (or out of it, with a "-" in front)
+        default: ''
 
 concurrency:
-  group: installer${{ inputs.practise && '-practise' || '' }}
+  group: installer${{ inputs.practise && format('-practise {0} {1}', inputs.starts, inputs.words) || '' }}
 
 permissions:
   contents: read
@@ -150,6 +156,7 @@ jobs:
     env:
       NAME: ${{ matrix.name }}
       TAG: ${{ needs.plan.outputs.tag }}
+      WORDS: ${{ inputs.words }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Make room
@@ -163,11 +170,18 @@ jobs:
           what=$GITHUB_REPOSITORY; new=$RUNNER_TEMP/new.iso
           if [[ -n $TAG ]]; then disk/fetch.sh "$TAG" "$NAME" "$new"; what=$new; fi
           tests/bench/practise.sh make "$what" "$NAME" ${{ matrix.secure }}; rm -f "$new"
+      - name: Does it always start?
+        env:
+          STARTS: ${{ inputs.starts || 12 }}
+        run: tests/bench/practise.sh starts "$STARTS" $WORDS
       - name: The installer at work
-        run: tests/bench/practise.sh install ${{ matrix.screen }}
+        if: ${{ !inputs.starts }}
+        run: tests/bench/practise.sh install ${{ matrix.screen }} $WORDS
       - name: What is on the disk now
+        if: ${{ !inputs.starts }}
         run: tests/bench/practise.sh judge
       - name: The first start
+        if: ${{ !inputs.starts }}
         run: tests/bench/practise.sh first
       - name: Pictures of it, as text
         if: ${{ !cancelled() && (failure() || inputs.practise) }}
