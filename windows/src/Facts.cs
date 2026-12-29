@@ -105,7 +105,7 @@ namespace Stipple
         /// <summary>The drive with the most room for the download, or null when none has enough.</summary>
         public static Part Store(Facts facts, long size) { return facts.disks.Where(d => !Same(d.bus, "USB") && d.ok).SelectMany(d => d.parts).Where(p => p.letter != "" && Same(p.fs, "NTFS") && p.locked != 3 && p.free > size + 5 * GB).OrderByDescending(p => p.free).FirstOrDefault(); }
 
-        /// <summary>Everywhere Stipple could go, the best first. "store" is a drive that gets fuller by "size" before that.</summary>
+        /// <summary>Everywhere Stipple could go, the best first. "store" is a drive that gets fuller by "size" before that. Until the download is there, Windows may fill its drives a little, too: a place that only just fits would be gone then.</summary>
         public static List<Place> Places(Facts facts, Part store = null, long size = 0)
         {
             var found = new List<Place>();
@@ -131,7 +131,7 @@ namespace Stipple
                     var other = here.Where(p => p != place).Select(p => p.Empty).DefaultIfEmpty(0).Max();
                     place.Least = Math.Max(Smallest, Math.Max(place.Empty, other > 0 ? Up(other + GB) : 0));
                     if (place.Empty < MB * 8 && place.Give == 0) continue;
-                    if (place.Room >= place.Least) found.Add(place);
+                    if (place.Room >= place.Least + (store != null && place.Empty < place.Least ? 3 * GB : 0)) found.Add(place);
                 }
             }
             return found.OrderByDescending(p => p.Disk.system).ThenByDescending(p => p.Room).ToList();
@@ -200,7 +200,7 @@ namespace Stipple
 
             var store = Store(f, download); var places = Places(f, store, download);
             if (places.Count > 0 && store == null) say(Level.Stop, "folder", "Not enough room for the download", "It needs " + Size(download + 5 * GB) + " for a moment. Delete or move some big files, and check again.");
-            else if (places.Count > 0) say(Level.Good, "folder", "Room for Stipple: up to " + Size(places.Max(p => p.Room)), places[0].From == null ? "This room is empty already." : "Taken from the free room of " + places[0].Name + ". No files are deleted.");
+            else if (places.Count > 0) say(Level.Good, "folder", "Room for Stipple: up to " + Size(places.Max(p => p.Room)), places.Count > 1 ? string.Join(" or ", places.Take(3).Select(p => p.Name)) + ": you choose. No files are deleted." : places[0].From == null ? "This room is empty already." : "Taken from the free room of " + places[0].Name + ". No files are deleted.");
             else if (windows != null && Trouble(windows) != null) say(Level.Stop, "folder", "The disk with Windows can't be used", "It " + Trouble(windows) + ".");
             else
             {
