@@ -146,7 +146,7 @@ jobs:
           - { name: stipple, screen: pictures }
           - { name: stipple-gtx, screen: pictures }
           - { name: stipple, screen: text }                                      # when the installer's pictures don't start on a PC, it goes on like this
-          - { name: stipple-gtx, screen: simple }                                # the line in the list for a screen that stays black
+          - { name: stipple-gtx, screen: simple, secure: 'off' }                 # the line in the list for a screen that stays black. And a PC with Secure Boot turned off
     env:
       NAME: ${{ matrix.name }}
       TAG: ${{ needs.plan.outputs.tag }}
@@ -166,7 +166,7 @@ jobs:
             cat "$RUNNER_TEMP/$NAME".iso.* > "$new"; rm "$RUNNER_TEMP/$NAME".iso.*; what=$new
             echo "$(jq -r .sha256 "$RUNNER_TEMP/$NAME.json")  $new" | sha256sum --check
           fi
-          tests/bench/practise.sh make "$what" "$NAME"; rm -f "$new"
+          tests/bench/practise.sh make "$what" "$NAME" ${{ matrix.secure }}; rm -f "$new"
       - name: The installer at work
         run: tests/bench/practise.sh install ${{ matrix.screen }}
       - name: What is on the disk now

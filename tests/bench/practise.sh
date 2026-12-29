@@ -1,6 +1,6 @@
 #!/bin/bash
-# A complete installation on a virtual PC with Secure Boot, next to a pretend Windows, the way it goes on a real one. One step after the other:
-#   practise.sh make WHAT NAME    what Stipple Setup does on a PC. WHAT is an installer (.iso), or OWNER/REPO for the published one. NAME is stipple or stipple-gtx
+# A complete installation on a virtual PC next to a pretend Windows, the way it goes on a real one. One step after the other:
+#   practise.sh make WHAT NAME [off]    what Stipple Setup does on a PC. WHAT is an installer (.iso), or OWNER/REPO for the published one. NAME is stipple or stipple-gtx. "off": Secure Boot is off
 #   practise.sh install [HOW]     the installer at work, as on a real PC. "text": without pictures, the way it goes on when they don't start. "simple": the line for a screen that stays black
 #   practise.sh judge             what is on the disk now
 #   practise.sh first             the blue screen, the start menu, the password, the desktop
@@ -12,7 +12,7 @@ bench() { docker exec stipple-bench python3 -B /src/tests/bench/install.py "$@";
 
 case ${1:-} in
     make)
-        what=${2:?} name=${3:?}; files=(); mkdir -p "$work/shots"
+        what=${2:?} name=${3:?} secure=${4:-}; files=(); mkdir -p "$work/shots"
         if [[ -f $what ]]; then files=(-v "$(realpath "$what"):/stipple.iso:ro"); what=/stipple.iso; fi
         docker run --rm -v "$PWD:/src:ro" -v "$work:/work" "${files[@]}" mcr.microsoft.com/dotnet/sdk:10.0 bash -euc '
             mkdir /work/code && cp -r /src/windows /work/code/ && cd /work/code && dotnet build windows/test/Test.csproj -c Release -v quiet --nologo -o out && out/Test rehearse "$1" /work/pc "$2"' - "$what" "$name"
@@ -22,7 +22,7 @@ FROM quay.io/fedora/fedora:45
 RUN dnf -y -q install --setopt=install_weak_deps=False qemu-system-x86-core edk2-ovmf python3-virt-firmware python3-pillow ntfsprogs mtools 7zip dosfstools e2fsprogs btrfs-progs openssl procps-ng util-linux
 END
         docker run -d --name stipple-bench --privileged -v /dev:/dev -v "$PWD:/src:ro" -v "$work:/var/bench" -v "$work/shots:/shots" stipple-bench sleep infinity
-        bench build /var/bench/pc; sudo rm -rf "$work/pc"; df -h "$work" | tail -1 ;;
+        bench build /var/bench/pc $secure; sudo rm -rf "$work/pc"; df -h "$work" | tail -1 ;;
     install)
         words=(); case ${2:-} in text) words=(console=tty0 console=ttyS0 inst.text) ;; simple) words=(simple) ;; esac
         bench run real 3600 "${words[@]}"

@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Test bench only (as root, in the bench): the whole installation next to a pretend Windows, in a virtual PC with Secure Boot.
 
-    install.py build FOLDER          FOLDER comes from "Test rehearse" (windows/test): what Stipple Setup does on a PC, but on a pretend one
+    install.py build FOLDER [off]    off: with Secure Boot turned off. FOLDER comes from "Test rehearse" (windows/test): what Stipple Setup does on a PC, but on a pretend one
     install.py run NAME LIMIT [KERNEL WORDS…]     starts it, takes a picture now and then, waits for the end (watch NAME LIMIT: goes on watching)
     install.py key NAME KEYS…, type NAME TEXT, shot NAME      for the running PC. While run or watch is active: wish key KEYS…, wish type TEXT, wish shot
     install.py judge                 looks at the disk afterwards
@@ -50,7 +50,7 @@ def print_of(start, size):
     return total.hexdigest()
 
 
-def build(folder):
+def build(folder, secure=True):
     folder = pathlib.Path(folder); disk, notes = real(folder); W.mkdir(parents=True, exist_ok=True)
     for old in W.iterdir(): old.unlink() if old.is_file() else None
     table = f"label: gpt\nlabel-id: {disk['Guid'].strip('{}')}\n"; parts = sorted(disk["Parts"], key=lambda p: p["PartitionNumber"])
@@ -68,10 +68,10 @@ def build(folder):
             for item in source.iterdir(): sh("mcopy", "-s", "-i", image, item, "::/")
         sh("dd", f"if={image}", f"of={DISK}", "bs=1M", f"seek={p['Offset'] // (1 << 20)}", "conv=notrunc,sparse", "status=none"); image.unlink()
         if name != "STIPPLE" and p["GptType"].strip("{}").lower() != EFI: prints[p["Guid"].strip("{}").lower()] = print_of(p["Offset"], p["Size"])
-    (W / "before.json").write_text(json.dumps({"disk": disk, "notes": notes, "prints": prints}))
+    (W / "before.json").write_text(json.dumps({"disk": disk, "notes": notes, "prints": prints, "secure": secure}))
     (W / "grub-first.cfg").unlink(missing_ok=True); shutil.copy(OVMF / "OVMF_VARS.secboot.fd", W / "vars.fd"); listed = {n: v for n, v in ((v["name"], v) for v in json.loads((folder / "vars.json").read_text())["variables"])}
     # the entry of a network card in the pretend list is only there for the tests of the program
-    sh("virt-fw-vars", "--loglevel", "error", "--inplace", W / "vars.fd", "--set-json", folder / "vars.json", stdout=subprocess.DEVNULL); print("list:", sorted(listed)); sh("sfdisk", "-l", DISK); print(subprocess.run(["du", "-sh", W], capture_output=True, text=True).stdout)
+    sh("virt-fw-vars", "--loglevel", "error", "--inplace", W / "vars.fd", "--set-json", folder / "vars.json", *([] if secure else ["--set-false", "SecureBootEnable"]), stdout=subprocess.DEVNULL); print("list:", sorted(listed)); sh("sfdisk", "-l", DISK); print(subprocess.run(["du", "-sh", W], capture_output=True, text=True).stdout)
 
 
 def windows(esp):
@@ -248,7 +248,7 @@ def first():
     # the first one can't work on a system whose own files can't be changed: it fails on every Fedora of this kind, and nothing depends on it. The others miss their graphics card here
     failed = [l.split()[0] for l in shell.ask("systemctl --failed --plain --no-legend --no-pager", 30 * SLOW)[1].splitlines() if l.strip()]; ok("every service runs", not set(failed) - {"systemd-remount-fs.service", "nvidia-cdi-refresh.service", "nvidia-cdi-refresh.path"}, failed)
     for f in failed: print(shell.ask(f"journalctl -b -u {f} -o cat --no-pager | tail -6", 30 * SLOW)[1])
-    said = shell.ask("mokutil --sb-state; mokutil --list-enrolled | grep Subject:; uname -r; cat /proc/cmdline", 30 * SLOW)[1]; print(said); ok("Secure Boot is on", "SecureBoot enabled" in said); ok("the PC trusts the key", "ublue kernel" in said); ok("the graphics card may do everything", "nomodeset" not in said)
+    said = shell.ask("mokutil --sb-state; mokutil --list-enrolled | grep Subject:; uname -r; cat /proc/cmdline", 30 * SLOW)[1]; print(said); secure = json.loads((W / "before.json").read_text())["secure"]; ok("Secure Boot is " + ("on" if secure else "off"), f"SecureBoot {'enabled' if secure else 'disabled'}" in said); ok("the PC trusts the key", "ublue kernel" in said); ok("the graphics card may do everything", "nomodeset" not in said)
     said = shell.ask("modprobe nvidia; modinfo -F version nvidia", 60 * SLOW)[1]; ok("the NVIDIA driver may start (and finds no card here)", "No such device" in said, said.replace("\n", " / "))
     print(shell.ask("rpm-ostree status -b | head -8", 90 * SLOW)[1])
     said = shell.ask("ls /boot/grub2/stipple; grep -h '^set default\\|^set timeout=\\|^menuentry\\|efi' /boot/grub2/stipple/menu.cfg; efibootmgr", 60 * SLOW)[1]; print(said); ok("the menu for the next start has Windows in it", 'menuentry "$windows"' in said)
@@ -317,7 +317,7 @@ def judge():
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    if what == "build": build(rest[0])
+    if what == "build": build(rest[0], rest[1:] != ["off"])
     elif what == "run": start(rest[0], rest[2:]); watch(rest[0], int(rest[1]))
     elif what == "watch": watch(rest[0], int(rest[1]))
     elif what in ("key", "type", "shot"): do(PC(rest[0]), what, *rest[1:])
