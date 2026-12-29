@@ -100,7 +100,8 @@ class PC:
             except OSError: time.sleep(0.1)
         self.f = self.s.makefile("rw"); self.f.readline(); self.do("qmp_capabilities")
     def do(self, what, **args):
-        self.f.write(json.dumps({"execute": what, "arguments": args}) + "\n"); self.f.flush()
+        try: self.f.write(json.dumps({"execute": what, "arguments": args}) + "\n"); self.f.flush()
+        except OSError: return {"error": "gone"}
         while True:
             answer = json.loads(self.f.readline() or '{"error": "gone"}')
             if "return" in answer or "error" in answer: return answer
@@ -178,11 +179,16 @@ class Shell:
         return re.search(r"sh-[\d.]+#", self.plain(self.heard)) is not None
     def ask(self, command, limit=60):
         """Its exit code and what it said. The code is None when no answer came in time."""
-        self.n += 1; mark = f"said-{self.n}-"; self.s.sendall(f"{command}; echo {mark}$?-\n".encode()); got, end = "", time.time() + limit
-        while time.time() < end:
-            try: got += self.s.recv(1 << 16).decode("utf-8", "replace")
-            except TimeoutError: continue
-            if m := re.search(mark + r"(\d+)-", got): return int(m[1]), self.plain(got[:m.start()])
+        self.n += 1; mark = f"said-{self.n}-"; got, end = "", time.time() + limit
+        try:
+            self.s.sendall(f"{command}; echo {mark}$?-\n".encode())
+            while time.time() < end:
+                try: block = self.s.recv(1 << 16)
+                except TimeoutError: continue
+                if not block: break                                              # the PC is off
+                got += block.decode("utf-8", "replace")
+                if m := re.search(mark + r"(\d+)-", got): return int(m[1]), self.plain(got[:m.start()])
+        except OSError: pass
         return None, self.plain(got)
     @staticmethod
     def plain(text): return re.sub(r"\x1b\][^\x07\x1b]*(\x07|\x1b\\)|\x1b\[[0-9;?]*[a-zA-Z]|\x1b[=>]|\r", "", text).strip()
@@ -197,7 +203,8 @@ def look_in():
     try:
         for f in at.glob("loader/entries/*.conf"):
             text = f.read_text(); print(f"{f.name}: {next(l for l in text.splitlines() if l.startswith('options'))}")
-            if "debug_shell" not in text: f.write_text(re.sub(r"^options .*", lambda m: m[0] + " systemd.debug_shell=ttyS1", text, flags=re.M))
+            # "words" had a console for the installer, and the installer passes that on. Without it, the screen shows what everybody gets to see
+            if "debug_shell" not in text: f.write_text(re.sub(r"^options .*", lambda m: re.sub(r" console=\S+", "", m[0]) + " systemd.debug_shell=ttyS1", text, flags=re.M))
     finally: sh("umount", at)
 
 
@@ -217,15 +224,26 @@ def first():
     do(pc, "type", "universalblue"); time.sleep(1.5 * min(SLOW, 3)); pc.shot(); do(pc, "key", "ret"); ok("then the PC restarts", until(lambda: not pc.alive(), 60))
     if pc.alive(): stop(); time.sleep(3)
 
-    look_in(); begin = time.time(); start("desk", []); pc = PC("desk"); shell = Shell(); seen = b""
-    def ready():
-        """A picture of everything that comes by, and whether the shell is there."""
-        nonlocal seen
-        at = W / "look.ppm"; pc.do("screendump", filename=str(at)); now = hashlib.sha256(at.read_bytes()).digest()
-        if now != seen and pc.shots < 30: seen = now; pc.shot()
-        return shell.up()
-    ok("it starts", until(ready, 180, .2), f"after {time.time() - begin:.0f} s"); shell.ask("exec bash --norc --noprofile --noediting", 2); shell.ask("stty -echo cols 300; PS1= PS2=; export LC_ALL=C.UTF-8 TERM=dumb SYSTEMD_PAGER=cat PAGER=cat", 5 * SLOW)
-    code, said = shell.ask("systemctl is-system-running --wait", 300 * SLOW); print("      ", said, f"after {time.time() - begin:.0f} s")
+    look_in()
+    for turn in "one", "two", "three":
+        begin = time.time(); start(turn, []); pc = PC(turn); shell = Shell(); seen, last = b"", 0
+        def ready():
+            """A picture of everything that comes by, and whether the shell is there."""
+            nonlocal seen, last
+            at = W / "look.ppm"; pc.do("screendump", filename=str(at)); now = hashlib.sha256(at.read_bytes()).digest()
+            if now != seen and time.time() - last > 1.5 and pc.shots < 16: seen, last = now, time.time(); pc.shot()
+            return shell.up() or not pc.alive()
+        ok(f"start {turn}", until(ready, 180, .2) and pc.alive(), f"after {time.time() - begin:.0f} s"); shell.ask("exec bash --norc --noprofile --noediting", 2); shell.ask("stty -echo cols 300; PS1= PS2=; export LC_ALL=C.UTF-8 TERM=dumb SYSTEMD_PAGER=cat PAGER=cat", 5 * SLOW)
+        if pc.alive(): ok("the look inside works", shell.ask("true", 15 * SLOW)[0] == 0)
+        state, due = "", 0
+        while pc.alive() and time.time() - begin < 600 * SLOW:
+            state = (shell.ask("systemctl is-system-running", 20 * SLOW)[1].split() or [""])[-1]
+            if state in ("running", "degraded"): break
+            if time.time() >= due and pc.alive(): pc.shot(); due = time.time() + 8 * SLOW
+            time.sleep(1)
+        print("      ", state if pc.alive() else "the PC restarted by itself", f"after {time.time() - begin:.0f} s", flush=True)
+        if pc.alive(): break
+        time.sleep(3)                                                            # the base system sets options for this PC at the very first start, and then it restarts
     # this one can't work on a system whose own files can't be changed. It fails on every Fedora of this kind, and nothing depends on it
     failed = [l.split()[0] for l in shell.ask("systemctl --failed --plain --no-legend --no-pager", 30 * SLOW)[1].splitlines() if l.strip()]; ok("every service runs", not set(failed) - {"systemd-remount-fs.service"}, failed)
     for f in failed: print(shell.ask(f"journalctl -b -u {f} -o cat --no-pager | tail -6", 30 * SLOW)[1])
@@ -243,9 +261,9 @@ def first():
     shell.ask("systemctl poweroff", 3); ok("it switches itself off", until(lambda: not pc.alive(), 120)); stop(); time.sleep(3)
 
     begin = time.time(); start("menu", []); pc = PC("menu"); ok("the start menu", until(pc.menu, 60, .3), f"after {time.time() - begin:.0f} s"); time.sleep(1.5 * min(SLOW, 3)); pc.shot()
-    do(pc, "key", "down"); time.sleep(1.5 * min(SLOW, 3)); pc.shot(); do(pc, "key", "ret")                                                # Windows
-    for _ in range(8): time.sleep(1.5 * min(SLOW, 4)); pc.shot() if pc.alive() else None
-    stop()
+    do(pc, "key", "down"); time.sleep(1.5 * min(SLOW, 3)); pc.shot(); do(pc, "key", "ret"); time.sleep(2); pc.shot()                      # Windows. It isn't started from here: BitLocker would notice that
+    ok("choosing Windows restarts the PC", until(lambda: not pc.alive(), 60)); stop(); time.sleep(3); order, got = variables(); following = f"{int.from_bytes(got.get('BootNext', b''), 'little'):04X} " if "BootNext" in got else "none"
+    name = next((o for o in order if o.startswith(following)), "nothing"); ok("and asks for Windows next, only once", "Windows" in name, name)
     print(f"{len(bad)} bad" if bad else "ALL GOOD"); return 1 if bad else 0
 
 
