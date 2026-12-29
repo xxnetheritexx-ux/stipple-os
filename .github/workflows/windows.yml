@@ -17,6 +17,10 @@ on:
         description: Practise, too, and don't only go through the window
         type: boolean
         default: true
+      published:
+        description: Go through the window with the program from the newest release, not with a new one
+        type: boolean
+        default: false
       show:
         description: Write the pictures into the log, as text
         type: boolean
@@ -97,7 +101,12 @@ jobs:
       # the program itself, by its buttons, with a picture of every page
       - name: Go through the window
         if: steps.release.outputs.there == 'yes'
-        run: windows\test\window.ps1 -Program real\StippleSetup.exe -Folder pictures
+        env:
+          PUBLISHED: ${{ inputs.published }}
+        run: |
+          if ($env:PUBLISHED -eq 'true') { $ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/latest/download/StippleSetup.exe" -OutFile real\StippleSetup.exe -UseBasicParsing }
+          (Get-FileHash real\StippleSetup.exe).Hash
+          windows\test\window.ps1 -Program real\StippleSetup.exe -Folder pictures
 
       - name: Pictures
         if: always()

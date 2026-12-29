@@ -1,0 +1,3 @@
+# the same line ends everywhere: what gets tested on Windows is then the same as what gets published from Linux
+* text=auto eol=lf
+*.iso binary

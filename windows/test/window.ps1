@@ -48,6 +48,8 @@ function Map { @(Get-Partition | Sort-Object DiskNumber, Offset | ForEach-Object
 $before = Map; $list = (bcdedit /enum firmware) -join "`n"
 Open-It $Program; Page 'GOOD TO GO' 180; Say ((Things).name -join ' | ')
 Press 'Next'; Page 'HOW MUCH ROOM?'; Say ((Things).name -join ' | ')
+# the practice drive is a file on drive C:. The download goes in there, and C: gets fuller meanwhile
+if ((Things).name -contains 'Windows (C:)') { Press 'Practice (P:)'; Page 'HOW MUCH ROOM?' }
 Press 'Next'; Page 'ABOUT YOU'
 $fields = @(Things | Where-Object { $_.kind -like '*.EDIT.*' }); if ($fields.Count -ne 4) { throw "$($fields.Count) fields instead of 4" }
 $words = 'Alex Practice', 'alex', 'only for practice', 'only for practice'
