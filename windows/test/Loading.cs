@@ -28,7 +28,7 @@ static class Loading
                 var from = 0; var range = c.Request.Headers["Range"]; if (range != null && mood != "whole") { from = int.Parse(range.Split('=')[1].TrimEnd('-')); c.Response.StatusCode = 206; }
                 var part = d[from..]; if (mood == "damaged") { part = (byte[])part.Clone(); part[5] ^= 1; mood = ""; }
                 c.Response.ContentLength64 = part.Length; var n = mood is "drops" or "whole" ? Math.Min(part.Length, 700_000) : part.Length;
-                c.Response.OutputStream.Write(part, 0, n); sent += n; if (n < part.Length) c.Response.Abort(); else c.Response.Close(); if (mood == "whole") mood = "";
+                sent += n; c.Response.OutputStream.Write(part, 0, n); if (n < part.Length) c.Response.Abort(); else c.Response.Close(); if (mood == "whole") mood = "";
             }
             catch (Exception e) when (e is HttpListenerException or IOException or ObjectDisposedException) { }
         }) { IsBackground = true }.Start();
