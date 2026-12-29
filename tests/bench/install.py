@@ -83,11 +83,12 @@ def windows(esp):
 
 
 def words(more):
-    """Adds words to the installer's start line, only for this run."""
+    """Adds words to the installer's start line, only for this run. The word "simple" is none for the installer: it takes the second line of the list, the one for a screen that stays black."""
     at = next(p for p in json.loads((W / "before.json").read_text())["disk"]["Parts"] if p["GptType"].strip("{}").lower() == EFI)["Offset"]; image = f"{DISK}@@{at}"
     first = W / "grub-first.cfg"                                                 # as the Windows program wrote it
     if not first.exists(): first.write_text(subprocess.run(["mtype", "-i", image, "::/EFI/StippleSetup/grub.cfg"], capture_output=True, text=True, check=True).stdout)
-    text, n = re.subn(r"^(\s*linux .*?inst\.ks=\S+)", lambda m: m[1] + " " + " ".join(more), first.read_text(), flags=re.M); assert n == 2, "the start line looks different"
+    if more == ["simple"]: text, n = re.subn(r"^set default=0$", "set default=1", first.read_text(), flags=re.M); assert n == 1, "the list looks different"
+    else: text, n = re.subn(r"^(\s*linux .*?inst\.ks=\S+)", lambda m: m[1] + " " + " ".join(more), first.read_text(), flags=re.M); assert n == 2, "the start line looks different"
     (W / "grub.cfg").write_text(text); sh("mcopy", "-o", "-i", image, W / "grub.cfg", "::/EFI/StippleSetup/grub.cfg")
 
 
@@ -247,7 +248,7 @@ def first():
     # the first one can't work on a system whose own files can't be changed: it fails on every Fedora of this kind, and nothing depends on it. The others miss their graphics card here
     failed = [l.split()[0] for l in shell.ask("systemctl --failed --plain --no-legend --no-pager", 30 * SLOW)[1].splitlines() if l.strip()]; ok("every service runs", not set(failed) - {"systemd-remount-fs.service", "nvidia-cdi-refresh.service", "nvidia-cdi-refresh.path"}, failed)
     for f in failed: print(shell.ask(f"journalctl -b -u {f} -o cat --no-pager | tail -6", 30 * SLOW)[1])
-    said = shell.ask("mokutil --sb-state; mokutil --list-enrolled | grep Subject:; uname -r; cat /proc/cmdline", 30 * SLOW)[1]; print(said); ok("Secure Boot is on", "SecureBoot enabled" in said); ok("the PC trusts the key", "ublue kernel" in said)
+    said = shell.ask("mokutil --sb-state; mokutil --list-enrolled | grep Subject:; uname -r; cat /proc/cmdline", 30 * SLOW)[1]; print(said); ok("Secure Boot is on", "SecureBoot enabled" in said); ok("the PC trusts the key", "ublue kernel" in said); ok("the graphics card may do everything", "nomodeset" not in said)
     said = shell.ask("modprobe nvidia; modinfo -F version nvidia", 60 * SLOW)[1]; ok("the NVIDIA driver may start (and finds no card here)", "No such device" in said, said.replace("\n", " / "))
     print(shell.ask("rpm-ostree status -b | head -8", 90 * SLOW)[1])
     said = shell.ask("ls /boot/grub2/stipple; grep -h '^set default\\|^set timeout=\\|^menuentry\\|efi' /boot/grub2/stipple/menu.cfg; efibootmgr", 60 * SLOW)[1]; print(said); ok("the menu for the next start has Windows in it", 'menuentry "$windows"' in said)

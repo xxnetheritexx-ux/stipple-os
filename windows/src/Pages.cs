@@ -256,7 +256,7 @@ namespace Stipple
                 y += 286;
             }
             page.Put(new Row("windows", "If Windows starts instead", "Open “Stipple” in the start menu again, or press F8, F11 or F12 right after switching on and choose “Install Stipple OS”."), 40, y, 920, 62);
-            page.Put(new Row("monitor", "If the screen stays black for 5 minutes", "Switch the PC off and on. In Windows, open “Stipple” again and restart. Then choose the line with “simple picture”."), 40, y + 70, 920, 62);
+            page.Put(new Row("monitor", "If the screen stays black for 20 minutes (before that, it may still be installing)", "Switch the PC off and on. In Windows, open “Stipple” again and restart. Then choose the line with “simple picture”."), 40, y + 70, 920, 62);
             page.Next = page.Button("Restart and install", "red", "restart", () => Then(work.Install)); page.Button("Later", "plain", "", window.Close); page.Button("Undo everything", "plain", "undo", () => Remove(Here.Ready), true); window.Show(page);
         }
 

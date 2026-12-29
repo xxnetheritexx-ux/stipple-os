@@ -146,6 +146,7 @@ jobs:
           - { name: stipple, screen: pictures }
           - { name: stipple-gtx, screen: pictures }
           - { name: stipple, screen: text }                                      # when the installer's pictures don't start on a PC, it goes on like this
+          - { name: stipple-gtx, screen: simple }                                # the line in the list for a screen that stays black
     env:
       NAME: ${{ matrix.name }}
       TAG: ${{ needs.plan.outputs.tag }}
