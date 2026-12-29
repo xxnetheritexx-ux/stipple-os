@@ -62,6 +62,15 @@ def test_with_a_byte_order_mark(answers, tmp_path, monkeypatch): assert "reboot"
 def test_settings_for_the_iso():
     import tomllib
     made = subprocess.run(["python3", str(ROOT / "disk/make.py"), "ghcr.io/someone/stipple-os:latest"], capture_output=True, text=True, check=True).stdout; script = tomllib.loads(made)["customizations"]["installer"]["kickstart"]["contents"]
-    assert "registry ghcr.io/someone/stipple-os:latest\n" in script and script.count("%end") == 4 and script.index("set sysroot.bootloader none") > script.index("\n%pre-install ") and "clearpart --none" in script and "KICKSTART" not in made
+    assert "registry ghcr.io/someone/stipple-os:latest\n" in script and script.count("%end") == 5 and script.index("set sysroot.bootloader none") > script.index("\n%pre-install ") and "clearpart --none" in script and "KICKSTART" not in made
     assert "\nbootloader --append=\"bluetooth.disable_ertm=1\"\n" in script and script.index("rm -f /etc/systemd/system/default.target") > script.index("\n%post ")      # no extra restart, and always a desktop
     assert subprocess.run(["python3", str(ROOT / "disk/make.py"), "ghcr.io/x/y:latest; reboot"], capture_output=True).returncode
+
+
+def test_the_look_travels_inside(tmp_path):
+    import re, sys, tomllib
+    made = subprocess.run(["python3", str(ROOT / "disk/make.py"), "ghcr.io/x/y:latest"], capture_output=True, text=True, check=True).stdout; script = tomllib.loads(made)["customizations"]["installer"]["kickstart"]["contents"]
+    part = re.search(r"^%pre --interpreter=/usr/bin/python3 --log=/tmp/stipple-look.log\n(.*?)^%end", script, re.M | re.S)[1]; subprocess.run([sys.executable, "-c", part], env={"STIPPLE_ROOT": str(tmp_path)}, check=True)
+    pictures = tmp_path / "usr/share/anaconda/pixmaps"; css = (pictures / "fedora.css").read_text(); assert css == (ROOT / "disk/look/stipple.css").read_text() and len(made) < 90_000          # small: the installer reads all of it before it draws anything
+    assert all((pictures / name).is_file() for name in re.findall(r'url\("([\w.]+)"\)', css)) and {p.name for p in (tmp_path / "usr/share/fonts/stipple").iterdir()} == {"Doto.ttf", "SpaceMono-Regular.ttf"}
+    assert css.count("{") == css.count("}")

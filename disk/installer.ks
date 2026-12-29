@@ -12,6 +12,18 @@ ANSWERS
 
 %include /tmp/stipple.ks
 
+# The look: Fedora's installer is blue and white, this one is Stipple's. disk/make.py packs the folder disk/look into this. If it ever fails, the installer just stays blue.
+%pre --interpreter=/usr/bin/python3 --log=/tmp/stipple-look.log
+import base64
+import io
+import os
+import tarfile
+
+tarfile.open(fileobj=io.BytesIO(base64.b64decode("""
+LOOK
+"""))).extractall(os.environ.get("STIPPLE_ROOT", "/"), filter="data")
+%end
+
 # Bazzite adds this at the very first start (game controllers with Bluetooth need it), and restarts the PC for it. Here it is there from the beginning.
 bootloader --append="bluetooth.disable_ertm=1"
 

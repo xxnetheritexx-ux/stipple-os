@@ -1,0 +1,53 @@
+/* Fedora's installer in the Stipple look. disk/make.py packs this folder into the installer's instructions, and there this file takes the place of Fedora's own. */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+@import url("file:///usr/share/anaconda/anaconda-gtk.css");
+
+* { outline-color: rgba(242, 241, 238, 0.35); }
+window, .background, .background:backdrop { background-color: #000000; color: #f2f1ee; }
+label { text-shadow: none; }
+dialog.background, dialog.background:backdrop { background-color: #161618; }
+dialog > box { padding: 12px; }
+
+/* the pages: a planet of dots on the right. On the left our name, where Fedora's was */
+AnacondaStandaloneWindow > box.background, AnacondaHubWindow > box.background { background-image: url("planet.png"); background-repeat: no-repeat; background-position: 100% 100%; }
+.logo-sidebar { background-color: #000000; background-image: linear-gradient(to left, rgba(242, 241, 238, 0.12) 1px, transparent 1px); }
+.logo { background-color: transparent; background-image: url("word.png"); background-position: 24px 26px; background-repeat: no-repeat; }
+.product-logo { background-image: none; background-color: transparent; }
+AnacondaSpokeWindow #nav-box { background-color: #0c0c0e; background-image: none; color: #f2f1ee; }
+
+/* the letters */
+#anaconda-name-label { font-family: "Stipple Dots", "Noto Sans"; font-weight: 400; font-size: 27px; }
+#anaconda-distro-label { font-family: "Stipple Mono", "Noto Sans"; font-size: 12px; color: #96959a; }
+#anaconda-beta-label { font-family: "Stipple Mono", "Noto Sans"; font-size: 12px; color: #f23a42; }
+AnacondaSpokeSelector, AnacondaSpokeSelector.gtkstyle-fallback { background-color: transparent; color: #f2f1ee; }
+AnacondaSpokeSelector image { background-color: #eceae5; border-radius: 13px; padding: 8px; }          /* these icons are always dark: that needs paper */
+#anaconda-spoke-selector-title { font-weight: 600; }
+#anaconda-spoke-selector-status { color: #96959a; }
+AnacondaLayoutIndicator { background-color: #212124; border-radius: 13px; }
+#anaconda-layout-icon, #anaconda-layout-label { color: #f2f1ee; }
+
+/* the things to press. ":backdrop" is a window that is not the active one */
+button, button:backdrop { background-image: none; background-color: #212124; color: #f2f1ee; border: none; border-radius: 17px; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; padding: 6px 18px; min-height: 22px; }
+button:hover { background-color: #2b2b2f; }
+button:active, button:checked, button:checked:backdrop { background-color: #f2f1ee; color: #0b0b0c; }
+button.suggested-action, button.suggested-action:backdrop, button.destructive-action, button.destructive-action:backdrop { background-image: none; background-color: #e01b24; color: #ffffff; }
+button.suggested-action:hover, button.destructive-action:hover { background-color: #f23a42; }
+button:disabled, button:disabled:backdrop, button.suggested-action:disabled, button.suggested-action:disabled:backdrop { background-image: none; background-color: #161618; color: #57565c; }
+button.image-button { padding: 6px 10px; }
+button.flat, button.flat:backdrop { background-color: #eceae5; }                                    /* the words in these are always blue */
+toolbar button.flat, toolbar button.flat:backdrop { background-color: transparent; }
+check, radio, check:backdrop, radio:backdrop { background-image: none; background-color: #161618; border: 1px solid #57565c; box-shadow: none; color: #ffffff; }
+check:checked, radio:checked, check:indeterminate, check:checked:backdrop, radio:checked:backdrop, check:indeterminate:backdrop { background-image: none; background-color: #e01b24; border-color: #e01b24; }
+switch, switch:backdrop { background-image: none; background-color: #212124; border: none; }
+switch:checked, switch:checked:backdrop { background-image: none; background-color: #e01b24; }
+*:link, *:link:backdrop, label link, label link:backdrop { color: #f23a42; }
+
+/* what goes on, and what is typed or chosen */
+spinner { color: #e01b24; }
+progressbar.horizontal > trough, progressbar.horizontal > trough:backdrop { background-image: none; background-color: #28282c; border: none; border-radius: 3px; min-height: 6px; }
+progressbar.horizontal > trough > progress, progressbar.horizontal > trough > progress:backdrop { background-image: none; background-color: #e01b24; border: none; border-radius: 3px; min-height: 6px; }
+entry, .view, .view text, textview text, entry:backdrop, .view:backdrop, .view text:backdrop, textview text:backdrop { background-image: none; background-color: #0c0c0e; color: #f2f1ee; }
+entry, entry:backdrop { border: 1px solid #28282c; border-radius: 12px; box-shadow: none; }
+entry:focus { border-color: #e01b24; }
+frame > border, scrolledwindow { border-color: #28282c; }
+row:selected, .view:selected, .view:selected:backdrop, treeview.view:selected, treeview.view:selected:focus, treeview.view:selected:backdrop, .view text selection, .view text selection:focus, entry selection, entry selection:focus { background-image: none; background-color: #e01b24; color: #ffffff; }
