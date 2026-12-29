@@ -56,8 +56,7 @@ jobs:
 
       - name: A second drive, because the first one can be too full
         run: |
-          'create vdisk file=C:\practice.vhdx maximum=200000 type=expandable', 'attach vdisk', 'convert gpt', 'create partition primary', 'format fs=ntfs quick label=Practice', 'assign letter=P' | Set-Content disk.txt -Encoding ascii
-          diskpart /s disk.txt | Select-Object -Last 3
+          windows\test\drive.ps1 -Letter P -File C:\practice.vhdx -Size 200000 -Style gpt -Format ntfs -Label Practice
           Get-Disk | Format-Table Number, FriendlyName, BusType, PartitionStyle, Size | Out-String
           Get-Partition | Format-Table DiskNumber, PartitionNumber, DriveLetter, Offset, Size, GptType | Out-String -Width 160
 
@@ -82,8 +81,7 @@ jobs:
       - name: Make a USB stick, or something like one
         if: env.ALL == 'true'
         run: |
-          'create vdisk file=C:\stick.vhdx maximum=40000 type=expandable', 'attach vdisk', 'convert mbr noerr', 'create partition primary', 'format fs=exfat quick label=Old', 'assign letter=S' | Set-Content stick.txt -Encoding ascii
-          diskpart /s stick.txt | Select-Object -Last 3
+          windows\test\drive.ps1 -Letter S -File C:\stick.vhdx -Size 40000 -Style mbr -Format exfat -Label Old
           $d = Get-Partition -DriveLetter S | Get-Disk; $env:STIPPLE_PLAN = @{ number = $d.Number; size = [int64]$d.Size; name = "$($d.FriendlyName)".Trim() } | ConvertTo-Json -Compress; $env:STIPPLE_PLAN
           $text = (Get-Content windows\scripts\common.ps1 -Raw) + "`n" + (Get-Content windows\scripts\stick.ps1 -Raw); $other = $text.Replace("-eq 'USB'", "-eq 'File Backed Virtual'"); if ($other -eq $text) { throw 'The script looks different now.' }
           $ErrorActionPreference = 'Continue'
