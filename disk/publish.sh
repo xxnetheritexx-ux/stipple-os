@@ -4,8 +4,8 @@
 set -euo pipefail
 iso=$1 name=$2 image=$3 tag=$4 piece=${PIECE:-1900000000}
 size=$(stat -c %s "$iso"); parts=()
-# a piece takes one or two minutes. Sometimes a connection just hangs and never says so: then it gets a new one
-upload() { [[ $tag == - ]] || for try in 1 2 3 4; do timeout -k 10 "${LIMIT:-600}" gh release upload "$tag" "$1" --clobber && return; echo "again: $1"; sleep "${PAUSE:-30}"; [[ $try != 4 ]]; done; }
+# a piece takes about a minute. Often a connection just hangs and never says so: then it gets a new one, and every time a little more patience
+upload() { [[ $tag == - ]] || for try in 1 2 3 4 5; do timeout -k 10 $((${LIMIT:-240} * try)) gh release upload "$tag" "$1" --clobber && return; echo "again: $1"; sleep "${PAUSE:-15}"; [[ $try != 5 ]]; done; }
 for ((i = 0; i * piece < size; i++)); do
     part=$(printf '%s.iso.%02d' "$name" "$i")
     dd if="$iso" of="$part" bs=4M iflag=skip_bytes,count_bytes skip=$((i * piece)) count="$piece" status=none
