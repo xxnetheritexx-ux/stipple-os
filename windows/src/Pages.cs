@@ -53,7 +53,7 @@ namespace Stipple
 
         sealed class Bar : Seen
         {
-            readonly int step; public Bar(int step) { this.step = step; AccessibleName = "Stipple Setup"; }
+            readonly int step; public Bar(int step) { this.step = step; Said = "Stipple Setup"; }
             protected override void Draw(Graphics g)
             {
                 var size = Style.Dots(g, Style.Glyph("logo"), 0, Style.S(4), 2, Style.Text); Style.Caps(g, "Stipple Setup", size.Width + Style.S(14), Style.S(5), Style.Dim);
@@ -325,13 +325,13 @@ namespace Stipple
     }
 
     /// <summary>A size in big dots.</summary>
-    sealed class Number : Seen { string text = ""; public void Say(string t) { text = t; AccessibleName = t; Invalidate(); } protected override void Draw(Graphics g) { Style.Dots(g, Style.Spell(text), 0, 0, 5, Style.Text); } }
+    sealed class Number : Seen { string text = ""; public void Say(string t) { text = t; Said = t; Invalidate(); } protected override void Draw(Graphics g) { Style.Dots(g, Style.Spell(text), 0, 0, 5, Style.Text); } }
 
     /// <summary>What the colours of the dots mean.</summary>
     sealed class Legend : Seen
     {
         KeyValuePair<string, long>[] all = new KeyValuePair<string, long>[0];
-        public void Set(string files, long used, long free, long mine) { all = (files == null ? new KeyValuePair<string, long>[0] : new[] { new KeyValuePair<string, long>(files, used), new KeyValuePair<string, long>("Free for Windows", Math.Max(0, free)) }).Concat(new[] { new KeyValuePair<string, long>("Stipple", mine) }).ToArray(); AccessibleName = string.Join(", ", all.Select(p => p.Key + " " + Think.Size(p.Value))); Invalidate(); }
+        public void Set(string files, long used, long free, long mine) { all = (files == null ? new KeyValuePair<string, long>[0] : new[] { new KeyValuePair<string, long>(files, used), new KeyValuePair<string, long>("Free for Windows", Math.Max(0, free)) }).Concat(new[] { new KeyValuePair<string, long>("Stipple", mine) }).ToArray(); Said = string.Join(", ", all.Select(p => p.Key + " " + Think.Size(p.Value))); Invalidate(); }
         protected override void Draw(Graphics g)
         {
             float x = 0; foreach (var pair in all) { using (var brush = new SolidBrush(pair.Key == "Stipple" ? Style.Text : pair.Key.StartsWith("Free") ? Color.FromArgb(0x3a, 0x3a, 0x3f) : Style.Dim)) g.FillEllipse(brush, x, Style.S(6), Style.S(9), Style.S(9)); x += Style.S(17); foreach (var part in new[] { new { t = pair.Key, c = Style.Text }, new { t = Think.Size(pair.Value), c = Style.Dim } }) { Style.Write(g, part.t, Style.Sans(12.5), part.c, new RectangleF(x, Style.S(2), 1000, 100)); x += Style.Measure(part.t, Style.Sans(12.5)).Width + Style.S(8); } x += Style.S(18); }
@@ -341,7 +341,7 @@ namespace Stipple
     /// <summary>One of the numbered steps on the blue screen.</summary>
     sealed class Numbered : Seen
     {
-        readonly int number; readonly string title, text; public Numbered(int number, string title, string text) { this.number = number; this.title = title; this.text = text; AccessibleName = number + ". " + title + ", " + text; }
+        readonly int number; readonly string title, text; public Numbered(int number, string title, string text) { this.number = number; this.title = title; this.text = text; Said = number + ". " + title + ", " + text; }
         protected override void Draw(Graphics g) { Style.Fill(g, new RectangleF(0, 0, Width, Height), 14, Style.CardHi); Style.Dots(g, Style.Spell(number.ToString()), Style.S(18), Style.S(26), 3, Style.Red); Style.Write(g, title, title.StartsWith("uni") ? Style.Mono(14.5) : Style.Bold(14), Style.Text, new RectangleF(Style.S(52), Style.S(17), Width - Style.S(56), 100)); Style.Write(g, text, Style.Sans(12), Style.Dim, new RectangleF(Style.S(52), Style.S(39), Width - Style.S(56), 100)); }
     }
 }

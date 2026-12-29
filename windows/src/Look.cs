@@ -105,6 +105,8 @@ namespace Stipple
     /// <summary>Something that is only looked at.</summary>
     abstract class Seen : Control
     {
+        /// <summary>What a screen reader says. Some look for the one, some for the other.</summary>
+        protected string Said { set { AccessibleName = value; Text = value; } }
         protected Seen() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true); SetStyle(ControlStyles.Selectable, false); TabStop = false; AccessibleRole = AccessibleRole.StaticText; }
         protected override void OnPaintBackground(PaintEventArgs e) { }
         protected override void OnPaint(PaintEventArgs e) { e.Graphics.Clear(Parent == null ? Style.Bg : Parent.BackColor); Style.Ready(e.Graphics); Draw(e.Graphics); }
@@ -114,19 +116,19 @@ namespace Stipple
     sealed class Words : Seen
     {
         string text; readonly Font font; Color color;
-        public Words(string text, double size = 13.5, Color? color = null, bool bold = false, bool mono = false) { this.text = text; font = mono ? Style.Mono(size) : bold ? Style.Bold(size) : Style.Sans(size); this.color = color ?? Style.Text; AccessibleName = text; }
-        public void Change(string t) { if (text == t) return; text = t; AccessibleName = t; Invalidate(); }
+        public Words(string text, double size = 13.5, Color? color = null, bool bold = false, bool mono = false) { this.text = text; font = mono ? Style.Mono(size) : bold ? Style.Bold(size) : Style.Sans(size); this.color = color ?? Style.Text; Said = text; }
+        public void Change(string t) { if (text == t) return; text = t; Said = t; Invalidate(); }
         protected override void Draw(Graphics g) { Style.Write(g, text, font, color, new RectangleF(0, 0, Width, Height + 100), true); }
     }
 
     sealed class Heading : Seen
     {
         readonly string text; readonly double pitch;
-        public Heading(string text, double pitch = 5) { this.text = text; this.pitch = pitch; AccessibleName = text; AccessibleRole = AccessibleRole.TitleBar; }
+        public Heading(string text, double pitch = 5) { this.text = text; this.pitch = pitch; Said = text; AccessibleRole = AccessibleRole.TitleBar; }
         protected override void Draw(Graphics g) { Style.Dots(g, Style.Spell(text), 0, 0, pitch, Style.Text); }
     }
 
-    sealed class Caps : Seen { readonly string text; public Caps(string text) { this.text = text; AccessibleName = text; } protected override void Draw(Graphics g) { Style.Caps(g, text, 0, 0, Style.Dim); } }
+    sealed class Caps : Seen { readonly string text; public Caps(string text) { this.text = text; Said = text; } protected override void Draw(Graphics g) { Style.Caps(g, text, 0, 0, Style.Dim); } }
 
     sealed class Glyph : Seen { readonly string name; readonly double pitch; readonly Color color; public Glyph(string name, double pitch, Color color) { this.name = name; this.pitch = pitch; this.color = color; AccessibleRole = AccessibleRole.Graphic; } protected override void Draw(Graphics g) { Style.Middle(g, Style.Glyph(name), new RectangleF(0, 0, Width, Height), pitch, color); } }
 
@@ -148,7 +150,7 @@ namespace Stipple
     sealed class Row : Seen
     {
         readonly string glyph, title, text; public string Mark = ""; public Color MarkColor = Style.Good; public string End = "";
-        public Row(string glyph, string title, string text) { this.glyph = glyph; this.title = title; this.text = text; AccessibleName = title + ". " + text; }
+        public Row(string glyph, string title, string text) { this.glyph = glyph; this.title = title; this.text = text; Said = title + ". " + text; }
         protected override void Draw(Graphics g)
         {
             Style.Fill(g, new RectangleF(0, 0, Width, Height), 16, Style.Card); float left = Style.S(68), stop = Style.S(Mark == "" && End == "" ? 24 : End == "" ? 56 : 130), h = Height;
@@ -236,7 +238,7 @@ namespace Stipple
     sealed class Share : Control
     {
         public long All, Used, Least, Most; long given; public event Action Changed = delegate { }; bool moving;
-        public Share() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true); TabStop = true; Cursor = Cursors.SizeWE; AccessibleRole = AccessibleRole.Slider; AccessibleName = "Room for Stipple"; }
+        public Share() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true); TabStop = true; Cursor = Cursors.SizeWE; AccessibleRole = AccessibleRole.Slider; AccessibleName = Text = "Room for Stipple"; }
         public long Given { get { return given; } set { value = Math.Max(Least, Math.Min(Most, value)); if (value == given) return; given = value; AccessibleDescription = Think.Size(given); Invalidate(); Changed(); } }
         float Pad { get { return Style.S(12); } }
         protected override bool IsInputKey(Keys key) { return key == Keys.Left || key == Keys.Right || key == Keys.Home || key == Keys.End || base.IsInputKey(key); }

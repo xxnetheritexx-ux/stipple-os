@@ -66,6 +66,19 @@ jobs:
           foreach ($letter in $letters) { $said = Repair-Volume -DriveLetter $letter -Scan; "${letter}: $said"; if ("$said" -ne 'NoErrorsFound') { $wrong = $true } }
           if ($wrong) { exit 1 }
 
+      # the script refuses everything that is not a USB stick. For this practice, only that one word is different.
+      - name: Make a USB stick, or something like one
+        run: |
+          'create vdisk file=C:\stick.vhdx maximum=40000 type=expandable', 'attach vdisk', 'convert mbr noerr', 'create partition primary', 'format fs=exfat quick label=Old', 'assign letter=S' | Set-Content stick.txt -Encoding ascii
+          diskpart /s stick.txt | Select-Object -Last 3
+          $d = Get-Partition -DriveLetter S | Get-Disk; $env:STIPPLE_PLAN = @{ number = $d.Number; size = [int64]$d.Size; name = "$($d.FriendlyName)".Trim() } | ConvertTo-Json -Compress; $env:STIPPLE_PLAN
+          $text = (Get-Content windows\scripts\common.ps1 -Raw) + "`n" + (Get-Content windows\scripts\stick.ps1 -Raw); $other = $text.Replace("-eq 'USB'", "-eq 'File Backed Virtual'"); if ($other -eq $text) { throw 'The script looks different now.' }
+          $ErrorActionPreference = 'Continue'
+          Set-Content stick.ps1 $text -Encoding UTF8; powershell -NoProfile -NonInteractive -File "$pwd\stick.ps1"; if (!$LASTEXITCODE -or (Get-Volume -DriveLetter S).FileSystemLabel -ne 'Old') { 'It has to refuse this disk, and it did not.'; exit 1 }
+          Set-Content stick.ps1 $other -Encoding UTF8; powershell -NoProfile -NonInteractive -File "$pwd\stick.ps1"; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $p = @(Get-Partition -DiskNumber $d.Number | Sort-Object Size -Descending)[0]; $v = $p | Get-Volume; "$($v.DriveLetter): $($v.FileSystem) $($v.FileSystemLabel) $($p.Size)"
+          if ($v.FileSystem -ne 'FAT32' -or $v.FileSystemLabel -ne 'STIPPLE' -or !$v.DriveLetter) { exit 1 }
+
       - name: Is there an installer to download?
         id: release
         run: |
