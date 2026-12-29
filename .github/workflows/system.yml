@@ -5,7 +5,7 @@ name: System
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'LICENSE', 'docs/**', 'windows/**', 'tests/**', 'disk/**', '.github/workflows/installer.yml, .github/workflows/windows.yml']
+    paths-ignore: ['**.md', 'LICENSE', 'docs/**', 'windows/**', 'tests/**', 'disk/**', '.github/workflows/installer.yml', '.github/workflows/windows.yml']
   pull_request:
     branches: [main]
   schedule:
