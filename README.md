@@ -51,6 +51,7 @@ There are two builds. **stipple** is for GTX 16, RTX 20 and newer, and for AMD a
 
 1. **Back up** the files you can't lose.
 2. Get **StippleSetup.exe** from the [newest release](../../releases/latest) and open it. Windows warns about it, because it isn't signed. *More info*, then *Run anyway*.
+   - No *Run anyway*? Then Windows 11's *Smart App Control* is on, and it blocks every program without a signature. You can turn it off in *Windows Security* → *App & browser control* → *Smart App Control settings*, and on again when you are done. (Before the updates of April 2026, Windows could not turn it on again. Update first.)
 3. It checks your PC and tells you if something is in the way.
 4. Choose how much room Stipple gets. Windows keeps the rest, and your files stay where they are.
 5. Choose a name and a password. If your drive is locked with BitLocker, write down the recovery key that it shows you.
