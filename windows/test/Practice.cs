@@ -72,16 +72,25 @@ namespace Stipple
 
         static void All(string small, string project)
         {
-            Ok("Windows starts with UEFI", RealPc.Uefi); var facts = Look(); Say("the look at the PC took until now"); Say(Facts.Write(facts).Replace("\"keys\":[", "\"keys\":[…"));
+            // these machines are rather full, and Windows' own drive matters most
+            Think.Smallest = 25 * Think.GB; Ok("Windows starts with UEFI", RealPc.Uefi); var facts = Look(); Say("the look at the PC took until now"); Say(Facts.Write(facts).Replace("\"keys\":[", "\"keys\":[…"));
             foreach (var v in Think.Check(facts, 7 * Think.GB)) Say("      " + v.Level + ": " + v.Title + " | " + v.Text);
             foreach (var p in Think.Places(facts)) Say("      place: " + p.Name + " on " + p.Disk.name + ", " + Think.Size(p.Least) + " to " + Think.Size(p.Room));
             Say("      in front of it: " + RealPc.Person + ", keyboard " + RealPc.Keyboard);
             Ok("there is a place for Stipple", Think.Places(facts).Count > 0); Ok("nothing is there yet", work.Where(facts) == Here.Nothing);
-            var places = Think.Places(facts).Count; for (var i = 0; i < places; i++) Round(i, small, i == 0 ? project : null);
+            var all = Think.Places(facts); if (!all.Any(p => p.From != null && p.From.letter == "C")) Say("      drive C: can't get smaller here, so that part is not tried on this machine"); for (var i = 0; i < all.Count; i++) Round(i, small, i == all.Count - 1 ? project : null);
+        }
+
+        /// <summary>The second round begins with the settings of a usual PC at home, whatever they are on this one.</summary>
+        static void Usual()
+        {
+            using (var all = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64)) using (var power = all.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Session Manager\Power", true)) using (var time = all.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\TimeZoneInformation", true))
+            { power.SetValue("HiberbootEnabled", 1, RegistryValueKind.DWord); time.DeleteValue("RealTimeIsUniversal", false); }
         }
 
         static void Round(int which, string small, string project)
         {
+            if (which == 1) Usual();
             var facts = Look(); string maps = Maps(facts), list = List(), settings = Settings(); var files = Files(); var images = new List<string> { small }; string folder = null;
             Say("==== " + Think.Places(facts)[which].Name + ", " + settings); Say(list);
             if (project != null)

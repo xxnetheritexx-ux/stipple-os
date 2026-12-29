@@ -13,7 +13,8 @@ if ($plan.what -eq 'restart') {
     }
 }
 if ($plan.what -eq 'back') {
-    Remove-ItemProperty -Path $clock -Name RealTimeIsUniversal -ErrorAction SilentlyContinue
+    # only what was not like this before
+    if (!$plan.utc) { Remove-ItemProperty -Path $clock -Name RealTimeIsUniversal -ErrorAction SilentlyContinue }
     if ($plan.fast) { New-ItemProperty -Path $power -Name HiberbootEnabled -PropertyType DWord -Value 1 -Force | Out-Null }
 }
 Say @{ step = 'done' }

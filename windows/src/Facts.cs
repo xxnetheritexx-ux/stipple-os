@@ -43,7 +43,7 @@ namespace Stipple
         [DataMember] public int build, battery;                              // battery: 0 none, 1 plugged in, 2 running on it
         [DataMember] public string windows = "", arch = "", tpm = "";
         [DataMember] public long memory;
-        [DataMember] public bool fast, secure;
+        [DataMember] public bool fast, secure, utc;                          // utc: Windows already reads the PC's clock the way Linux does
         [DataMember] public List<Card> graphics = new List<Card>();
         [DataMember] public List<Disk> disks = new List<Disk>();
         public bool Uefi = true, Accepts = true;                             // Accepts: Secure Boot lets our start file through
@@ -77,7 +77,8 @@ namespace Stipple
 
     public static class Think
     {
-        public const long MB = 1L << 20, GB = 1000L * 1000 * 1000, Smallest = 64 * GB;
+        public const long MB = 1L << 20, GB = 1000L * 1000 * 1000;
+        public static long Smallest = 64 * GB;                              // only the practice on GitHub's full machines takes less
         public const string Efi = "{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}", Data = "{ebd0a0a2-b9e5-4433-87c0-68b6b72699c7}";
         static readonly string[] dynamic = { "{5808c8aa-7e8f-42e0-85d2-e1e90434cfb3}", "{af9b60a0-1431-4f62-bc68-3311714a69ad}" };
         public static readonly string[] Linux = { "{0fc63daf-8483-4772-8e79-3d69d8477de4}", "{4f68bce3-e8cd-4db1-96e7-fbcaf984b709}", "{bc13c2ff-59e6-4262-a352-b275fd6f7172}", "{0657fd6d-a4ab-43c4-84e5-0933c84b4f4f}", "{ca7d7ccb-63ed-4c53-861c-1742536059cc}", "{e6d6d379-f507-44c2-a23c-238f2a3df928}", "{933ac7e1-2eb4-4f13-b844-0e14e2aef915}", "{4d21b016-b534-45c2-a9fb-5c16e091fd2d}" };

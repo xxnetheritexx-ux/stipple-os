@@ -47,6 +47,7 @@ $battery = Try-It { @(Get-CimInstance Win32_Battery)[0] }
     windows = (Text $os.Caption) -replace '^Microsoft ', ''; build = [int]$os.BuildNumber; arch = Text $os.OSArchitecture
     memory = [int64](Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory
     fast = [bool](Try-It { (Get-ItemProperty $power -Name HiberbootEnabled).HiberbootEnabled } 0)
+    utc = [bool](Try-It { (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\TimeZoneInformation' -Name RealTimeIsUniversal).RealTimeIsUniversal } 0)
     secure = [bool](Try-It { (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot\State' -Name UEFISecureBootEnabled).UEFISecureBootEnabled } 0)
     tpm = Text (Try-It { @(Get-CimInstance -Namespace 'root\cimv2\Security\MicrosoftTpm' -ClassName Win32_Tpm)[0].SpecVersion } '')
     battery = $(if (!$battery) { 0 } elseif ($battery.BatteryStatus -eq 1) { 2 } else { 1 })

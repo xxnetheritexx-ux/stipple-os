@@ -13,6 +13,10 @@ on:
         description: With the real installer from the newest release
         type: boolean
         default: true
+      show:
+        description: Write the pictures into the log, as text
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -36,6 +40,7 @@ jobs:
 
       - name: Build
         run: |
+          dotnet build windows/StippleSetup.csproj -c Release -v quiet --nologo "-p:Project=$env:GITHUB_REPOSITORY" -o real; if ($LASTEXITCODE) { exit $LASTEXITCODE }
           dotnet build windows/StippleSetup.csproj -c Release -v quiet --nologo -p:Lab=yes "-p:Project=$env:GITHUB_REPOSITORY" -o built
           exit $LASTEXITCODE
 
@@ -60,14 +65,16 @@ jobs:
           foreach ($letter in 'C', 'P') { $said = Repair-Volume -DriveLetter $letter -Scan; "${letter}: $said"; if ("$said" -ne 'NoErrorsFound') { $wrong = $true } }
           if ($wrong) { exit 1 }
 
-      - name: Open it
-        if: always()
+      - name: Is there an installer to download?
+        id: release
         run: |
-          $p = Start-Process built\StippleSetup.exe -PassThru; $null = $p.Handle; Start-Sleep 45
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $all = [Windows.Forms.Screen]::PrimaryScreen.Bounds; "screen: $all"
-          $picture = New-Object Drawing.Bitmap $all.Width, $all.Height; [Drawing.Graphics]::FromImage($picture).CopyFromScreen($all.Location, [Drawing.Point]::Empty, $all.Size); $picture.Save("$pwd\window.png")
-          if ($p.HasExited) { "it ended by itself with $($p.ExitCode)"; exit 1 }
-          "it is open: '$($p.MainWindowTitle)'"; $p.Kill()
+          $there = 'no'; try { $null = Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/latest/download/stipple.json" -UseBasicParsing; $there = 'yes' } catch { "$_" }
+          "there=$there"; Add-Content $env:GITHUB_OUTPUT "there=$there" -Encoding ascii
+
+      # the program itself, by its buttons, with a picture of every page
+      - name: Go through the window
+        if: steps.release.outputs.there == 'yes'
+        run: windows\test\window.ps1 -Program real\StippleSetup.exe -Folder pictures
 
       - name: Pictures
         if: always()
@@ -75,9 +82,19 @@ jobs:
         with:
           name: ${{ matrix.machine }}
           path: |
-            window.png
+            pictures
             report.txt
           if-no-files-found: ignore
+
+      - name: Pictures as text
+        if: always() && inputs.show
+        run: |
+          Add-Type -AssemblyName System.Drawing; $jpeg = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
+          $how = New-Object Drawing.Imaging.EncoderParameters 1; $how.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), ([long]80)
+          foreach ($file in Get-ChildItem pictures -Filter *.png) {
+              $image = [Drawing.Image]::FromFile($file.FullName); $to = New-Object IO.MemoryStream; $image.Save($to, $jpeg, $how); $text = [Convert]::ToBase64String($to.ToArray())
+              "PICTURE $($file.BaseName)"; for ($i = 0; $i -lt $text.Length; $i += 4000) { 'P:' + $text.Substring($i, [Math]::Min(4000, $text.Length - $i)) }
+          }
 
       - name: What Windows and the program say about it
         if: failure()
@@ -91,8 +108,6 @@ jobs:
     needs: practice
     if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-26.04
-    concurrency:
-      group: installer
     permissions:
       contents: write
     env:

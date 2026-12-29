@@ -35,7 +35,7 @@ namespace Stipple
     {
         [DataMember] public string step = "", disk = "", part = "", installer = "";      // step: "room" while things are being made, then "ready". part: the drive that got smaller. installer: its partition
         [DataMember] public long from, end;                                  // the room that was made
-        [DataMember] public bool fast;                                       // "fast start" was on
+        [DataMember] public bool fast, utc;                                  // how it was before: "fast start", and the clock
     }
 
     /// <summary>For the installer in Linux: disk/answers.py reads this.</summary>
@@ -53,7 +53,7 @@ namespace Stipple
         [DataMember(EmitDefaultValue = false)] public List<string> remove;
         [DataMember(EmitDefaultValue = false)] public long from, to, size;
         [DataMember] public int number;
-        [DataMember] public bool fast;
+        [DataMember] public bool fast, utc;
     }
 
     [DataContract] sealed class Said { [DataMember] public string step = "", guid = "", letter = "", text = ""; }
@@ -183,7 +183,7 @@ namespace Stipple
             {
                 var iso = Look(pieces); var menu = Menu(iso.Text("EFI/BOOT/grub.cfg"), false);
                 var plan = Think.Make(place, wanted, Think.Installer(iso.Total));
-                var notes = new Notes { step = "room", disk = plan.disk, part = plan.part, from = plan.from, end = place.End, fast = facts.fast }; Save(notes);
+                var notes = new Notes { step = "room", disk = plan.disk, part = plan.part, from = plan.from, end = place.End, fast = facts.fast, utc = facts.utc }; Save(notes);
                 pc.Log("plan " + Facts.Write(plan));
                 try
                 {
@@ -317,7 +317,7 @@ namespace Stipple
                 var part = disk.parts.Any(p => Same(p.guid, notes.part)) ? notes.part : "";
                 Run("undo", new Order { disk = disk.guid, map = disk.Map, remove = remove, installer = notes.installer, part = part, from = notes.from, to = notes.end });
             }
-            Run("settings", new Order { what = "back", fast = notes.fast });
+            Run("settings", new Order { what = "back", fast = notes.fast, utc = notes.utc });
             Save(null);
         }
 
