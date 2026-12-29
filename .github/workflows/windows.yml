@@ -52,7 +52,7 @@ jobs:
         run: |
           $words = @('practice', "$pwd\report.txt", "$pwd\windows\test\small.iso"); if ($env:REAL -eq 'true') { $words += $env:GITHUB_REPOSITORY }
           $p = Start-Process built\StippleSetup.exe -ArgumentList $words -PassThru; $null = $p.Handle; $p.WaitForExit()
-          Get-Content report.txt -Encoding UTF8
+          if (Test-Path report.txt) { Get-Content report.txt -Encoding UTF8 }
           "ended with $($p.ExitCode)"; exit $p.ExitCode
 
       - name: The drives are in order
@@ -60,6 +60,49 @@ jobs:
           foreach ($letter in 'C', 'P') { $said = Repair-Volume -DriveLetter $letter -Scan; "${letter}: $said"; if ("$said" -ne 'NoErrorsFound') { $wrong = $true } }
           if ($wrong) { exit 1 }
 
-      - name: The program's own log
+      - name: Open it
+        if: always()
+        run: |
+          $p = Start-Process built\StippleSetup.exe -PassThru; $null = $p.Handle; Start-Sleep 45
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $all = [Windows.Forms.Screen]::PrimaryScreen.Bounds; "screen: $all"
+          $picture = New-Object Drawing.Bitmap $all.Width, $all.Height; [Drawing.Graphics]::FromImage($picture).CopyFromScreen($all.Location, [Drawing.Point]::Empty, $all.Size); $picture.Save("$pwd\window.png")
+          if ($p.HasExited) { "it ended by itself with $($p.ExitCode)"; exit 1 }
+          "it is open: '$($p.MainWindowTitle)'"; $p.Kill()
+
+      - name: Pictures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ matrix.machine }}
+          path: |
+            window.png
+            report.txt
+          if-no-files-found: ignore
+
+      - name: What Windows and the program say about it
         if: failure()
-        run: if (Test-Path "$env:ProgramFiles\Stipple\setup.log") { Get-Content "$env:ProgramFiles\Stipple\setup.log" -Encoding UTF8 }
+        run: |
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime', 'Application Error', 'Windows Error Reporting' } -MaxEvents 6 -ErrorAction SilentlyContinue | ForEach-Object { "--- $($_.TimeCreated) $($_.ProviderName)"; $_.Message }
+          if (Test-Path "$env:ProgramFiles\Stipple\setup.log") { '--- setup.log'; Get-Content "$env:ProgramFiles\Stipple\setup.log" -Encoding UTF8 }
+
+  # Whatever passes here, everybody gets. (When nothing has changed in the program, the file is the same as before.)
+  publish:
+    name: Put it on the newest release
+    needs: practice
+    if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-26.04
+    concurrency:
+      group: installer
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Build
+        run: windows/build.sh "$GITHUB_REPOSITORY"
+      - name: Put it there
+        run: |
+          tag=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          if [[ -n $tag ]]; then gh release upload "$tag" windows/out/StippleSetup.exe --clobber; else echo "There is no release yet. The installer brings the program along."; fi

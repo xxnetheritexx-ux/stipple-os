@@ -91,15 +91,8 @@ namespace Stipple
         }
 
         public static bool Uefi { get { uint type; return GetFirmwareType(out type) && type == 2; } }
-        /// <summary>Secure Boot knows the key that Linux' start files are signed with. Some PCs only let Windows through.</summary>
-        public static bool Accepts
-        {
-            get
-            {
-                try { var known = Read("db", Security); var wanted = Encoding.ASCII.GetBytes("Microsoft Corporation UEFI CA 2011"); if (known == null) return true; for (var i = 0; i + wanted.Length <= known.Length; i++) { var n = 0; while (n < wanted.Length && known[i + n] == wanted[n]) n++; if (n == wanted.Length) return true; } return false; }
-                catch (Trouble) { return true; }
-            }
-        }
+        /// <summary>Secure Boot knows one of the keys that Linux' start file is signed with: Microsoft's old one, or the new one that PCs come with since 2026. Some PCs only let Windows through.</summary>
+        public static bool Accepts { get { try { var known = Read("db", Security); return known == null || Think.Knows(known); } catch (Trouble) { return true; } } }
 
         // ---- Windows' start partition
 

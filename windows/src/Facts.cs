@@ -158,6 +158,9 @@ namespace Stipple
             return plan;
         }
 
+        /// <summary>Whether Secure Boot's list of keys has one that Linux' start file is signed with. ("Windows UEFI CA" and "Option ROM UEFI CA" are others.)</summary>
+        public static bool Knows(byte[] keys) { var text = Encoding.GetEncoding(28591).GetString(keys); return text.Contains("Microsoft Corporation UEFI CA 2011") || text.Contains("Microsoft UEFI CA 2023"); }
+
         /// <summary>Which of the two systems fits. "" for current cards (and for AMD and Intel), "-gtx" for the GTX 900 and 1000 series, null: too old.</summary>
         public static string Variant(Facts facts)
         {
