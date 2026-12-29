@@ -161,11 +161,7 @@ jobs:
       - name: What Stipple Setup does, on a pretend PC
         run: |
           what=$GITHUB_REPOSITORY; new=$RUNNER_TEMP/new.iso
-          if [[ -n $TAG ]]; then
-            gh release download "$TAG" --pattern "$NAME.iso.*" --pattern "$NAME.json" --dir "$RUNNER_TEMP"
-            cat "$RUNNER_TEMP/$NAME".iso.* > "$new"; rm "$RUNNER_TEMP/$NAME".iso.*; what=$new
-            echo "$(jq -r .sha256 "$RUNNER_TEMP/$NAME.json")  $new" | sha256sum --check
-          fi
+          if [[ -n $TAG ]]; then disk/fetch.sh "$TAG" "$NAME" "$new"; what=$new; fi
           tests/bench/practise.sh make "$what" "$NAME" ${{ matrix.secure }}; rm -f "$new"
       - name: The installer at work
         run: tests/bench/practise.sh install ${{ matrix.screen }}
