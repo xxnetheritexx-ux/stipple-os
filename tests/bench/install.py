@@ -5,6 +5,7 @@
     install.py run NAME LIMIT [KERNEL WORDS…]     starts it, takes a picture now and then, waits for the end (watch NAME LIMIT: goes on watching)
     install.py key NAME KEYS…, type NAME TEXT, shot NAME      for the running PC. While run or watch is active: wish key KEYS…, wish type TEXT, wish shot
     install.py judge                 looks at the disk afterwards
+    install.py first                 the first start of what was installed, the way a person does it: blue screen, menu, password, desktop. And a look inside
 """
 import hashlib
 import json
@@ -18,6 +19,7 @@ import sys
 import time
 
 sys.dont_write_bytecode = True
+FAST = os.access("/dev/kvm", os.R_OK | os.W_OK); SLOW = 1 if FAST else 8        # without the processor's help, everything takes much longer
 W = pathlib.Path("/var/bench/install"); OVMF = pathlib.Path("/usr/share/edk2/ovmf"); DISK = W / "disk.img"
 MS, EFI = "de94bba4-06d1-4d40-a16a-bfd50179d6ac", "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
 
@@ -114,14 +116,18 @@ class PC:
         plain = {" ": "spc", "-": "slash", ".": "dot", ",": "comma", "+": "bracket_right", "#": "backslash", "<": "less", "y": "z", "z": "y", "\n": "ret"}
         for c in text: self.key(plain.get(c) or ("shift-" + keys[c] if c in keys else "alt_r-" + right[c] if c in right else "shift-" + plain.get(c.lower(), c.lower()) if c.isupper() else c)); time.sleep(0.03)
     def shot(self): self.do("screendump", filename=f"/shots/install-{self.name}-{self.shots:03d}.png", format="png"); self.shots += 1
+    def blue(self):
+        """How much of the screen is blue, from 0 to 1: only the question about the key looks like that."""
+        at = W / "look.ppm"; self.do("screendump", filename=str(at)); kind, w, h, most, dots = at.read_bytes().split(maxsplit=4) if at.exists() else (b"", 0, 0, 0, b"")
+        some = [dots[i:i + 3] for i in range(0, len(dots) - 2, 3 * 997)]; return sum(1 for d in some if d[2] > 90 and d[0] < 50 and d[1] < 50) / max(1, len(some))
     def alive(self): return subprocess.run(["pgrep", "-f", f"^qemu-system-x86_64.*file={DISK}"], stdout=subprocess.DEVNULL).returncode == 0
 
 
 def start(name, more):
     if more: words(more)
-    (W / "q").unlink(missing_ok=True)
-    subprocess.Popen(["qemu-system-x86_64", "-machine", "q35,smm=on", "-global", "driver=cfi.pflash01,property=secure,value=on", "-accel", "tcg,thread=multi", "-cpu", "max", "-smp", "4", "-m", "5G", "-nodefaults", "-display", "none", "-device", "VGA,edid=on,xres=1280,yres=800", "-drive", f"if=pflash,format=raw,unit=0,readonly=on,file={OVMF}/OVMF_CODE.secboot.fd", "-drive", f"if=pflash,format=raw,unit=1,file={W}/vars.fd",
-                      "-drive", f"file={DISK},format=raw,if=none,id=d,cache=unsafe,discard=unmap", "-device", "virtio-blk-pci,drive=d", "-serial", f"file:{W}/serial-{name}.txt", "-qmp", f"unix:{W}/q,server=on,wait=off", "-device", "qemu-xhci", "-device", "usb-kbd", "-nic", "none", "-no-reboot"], stdout=open(W / "qemu.txt", "w"), stderr=subprocess.STDOUT, start_new_session=True)
+    for old in "q", "s": (W / old).unlink(missing_ok=True)
+    subprocess.Popen(["qemu-system-x86_64", "-machine", "q35,smm=on", "-global", "driver=cfi.pflash01,property=secure,value=on", "-accel", "kvm" if FAST else "tcg,thread=multi", "-cpu", "max", "-smp", "4", "-m", "5G", "-nodefaults", "-display", "none", "-device", "VGA,edid=on,xres=1280,yres=800", "-drive", f"if=pflash,format=raw,unit=0,readonly=on,file={OVMF}/OVMF_CODE.secboot.fd", "-drive", f"if=pflash,format=raw,unit=1,file={W}/vars.fd",
+                      "-drive", f"file={DISK},format=raw,if=none,id=d,cache=unsafe,discard=unmap", "-device", "virtio-blk-pci,drive=d", "-serial", f"file:{W}/serial-{name}.txt", "-serial", f"unix:{W}/s,server=on,wait=off", "-qmp", f"unix:{W}/q,server=on,wait=off", "-device", "qemu-xhci", "-device", "usb-kbd", "-nic", "none", "-no-reboot"], stdout=open(W / "qemu.txt", "w"), stderr=subprocess.STDOUT, start_new_session=True)
 
 
 def watch(name, limit):
@@ -155,6 +161,89 @@ def variables():
     got = {v["name"]: bytes.fromhex(v["data"]) for v in json.loads(subprocess.run(["virt-fw-vars", "--loglevel", "error", "-i", W / "vars.fd", "--output-json", "/dev/stdout"], capture_output=True, text=True, check=True).stdout)["variables"]}
     def entry(n): data = got.get(f"Boot{n:04X}", b""); text = data[6:].decode("utf-16-le", "replace"); return text.split("\0")[0]
     return [f"{n:04X} {entry(n)}" for n, in struct.iter_unpack("<H", got.get("BootOrder", b""))], got
+
+
+class Shell:
+    """A root shell on the PC's second serial port. It only exists because "look_in" asks for it in the start line."""
+    def __init__(self): self.s = socket.socket(socket.AF_UNIX); self.s.connect(str(W / "s")); self.s.settimeout(0.5); self.n = 0       # it is there: qemu makes it before the other one, which "PC" waits for
+    def ask(self, command, limit=60):
+        """Its exit code and what it said. The code is None when no answer came in time."""
+        self.n += 1; mark = f"said-{self.n}-"; self.s.sendall(f"{command}; echo {mark}$?-\n".encode()); got, end = "", time.time() + limit
+        while time.time() < end:
+            try: got += self.s.recv(1 << 16).decode("utf-8", "replace")
+            except TimeoutError: continue
+            if m := re.search(mark + r"(\d+)-", got): return int(m[1]), self.plain(got[:m.start()])
+        return None, self.plain(got)
+    @staticmethod
+    def plain(text): return re.sub(r"\x1b\][^\x07\x1b]*(\x07|\x1b\\)|\x1b\[[0-9;?]*[a-zA-Z]|\x1b[=>]|\r", "", text).strip()
+
+
+def look_in():
+    """Adds a root shell to the start line of what was installed. Only the practice does this, from outside, with the disk in its hands."""
+    old = {p["Guid"].strip("{}").lower() for p in json.loads((W / "before.json").read_text())["disk"]["Parts"]}
+    new = [p for p in json.loads(subprocess.run(["sfdisk", "--json", DISK], capture_output=True, text=True, check=True).stdout)["partitiontable"]["partitions"] if p["uuid"].lower() not in old]
+    boot = min((p for p in new if p["type"].lower() != EFI), key=lambda p: p["size"]); at = pathlib.Path("/run/look"); at.mkdir(exist_ok=True)
+    sh("mount", "-t", "ext4", "-o", f"loop,offset={boot['start'] * 512},sizelimit={boot['size'] * 512}", DISK, at)
+    try:
+        for f in at.glob("loader/entries/*.conf"):
+            text = f.read_text(); print(f"{f.name}: {next(l for l in text.splitlines() if l.startswith('options'))}")
+            if "debug_shell" not in text: f.write_text(re.sub(r"^options .*", lambda m: m[0] + " systemd.debug_shell=ttyS1", text, flags=re.M))
+    finally: sh("umount", at)
+
+
+def first():
+    bad = []
+    def ok(what, yes, more=""):
+        print("good " if yes else "BAD  ", what, more, flush=True)
+        if not yes: bad.append(what)
+    def until(what, limit, every=1.0):
+        end = time.time() + limit * SLOW
+        while time.time() < end:
+            if what(): return True
+            time.sleep(every)
+        return False
+    begin = time.time(); start("blue", []); pc = PC("blue"); ok("the blue screen asks about the key", until(lambda: pc.blue() > .5, 90), f"after {time.time() - begin:.0f} s"); time.sleep(1); pc.shot()
+    for keys in ("down", "ret"), ("down", "ret"), ("down", "ret"): do(pc, "key", *keys); time.sleep(1.5 * min(SLOW, 3)); pc.shot()       # Enroll MOK, Continue, Yes
+    do(pc, "type", "universalblue"); time.sleep(1.5 * min(SLOW, 3)); pc.shot(); do(pc, "key", "ret"); ok("then the PC restarts", until(lambda: not pc.alive(), 60))
+    if pc.alive(): stop(); time.sleep(3)
+
+    look_in(); begin = time.time(); start("desk", []); pc = PC("desk"); shell = Shell(); seen = b""
+    def ready():
+        """A picture of everything that comes by, and whether the shell is there."""
+        nonlocal seen
+        at = W / "look.ppm"; pc.do("screendump", filename=str(at)); now = hashlib.sha256(at.read_bytes()).digest()
+        if now != seen and pc.shots < 30: seen = now; pc.shot()
+        return shell.ask("true", 1)[0] == 0
+    ok("it starts", until(ready, 180, .2), f"after {time.time() - begin:.0f} s"); shell.ask("exec bash --norc --noprofile --noediting", 2); shell.ask("stty -echo cols 300; PS1= PS2=; export LC_ALL=C.UTF-8 TERM=dumb SYSTEMD_PAGER=cat PAGER=cat", 5 * SLOW)
+    code, said = shell.ask("systemctl is-system-running --wait", 300 * SLOW); print("      ", said, f"after {time.time() - begin:.0f} s")
+    # this one can't work on a system whose own files can't be changed. It fails on every Fedora of this kind, and nothing depends on it
+    failed = [l.split()[0] for l in shell.ask("systemctl --failed --plain --no-legend --no-pager", 30 * SLOW)[1].splitlines() if l.strip()]; ok("every service runs", not set(failed) - {"systemd-remount-fs.service"}, failed)
+    for f in failed: print(shell.ask(f"journalctl -b -u {f} -o cat --no-pager | tail -6", 30 * SLOW)[1])
+    said = shell.ask("mokutil --sb-state; mokutil --list-enrolled | grep Subject:; uname -r; cat /proc/cmdline", 30 * SLOW)[1]; print(said); ok("Secure Boot is on", "SecureBoot enabled" in said); ok("the PC trusts the key", "ublue kernel" in said)
+    said = shell.ask("modprobe nvidia; modinfo -F version nvidia", 60 * SLOW)[1]; ok("the NVIDIA driver may start (and finds no card here)", "No such device" in said, said.replace("\n", " / "))
+    said = shell.ask("rpm-ostree status -b | head -8; grep -h menuentry /boot/grub2/*.cfg /boot/efi/EFI/*/*.cfg 2>/dev/null | sort -u | cut -c1-120", 90 * SLOW)[1]; print(said)
+    active = until(lambda: shell.ask("systemctl is-active display-manager", 20 * SLOW)[1] == "active", 60, 2); time.sleep(8 * SLOW); pc.shot(); ok("it asks who is there", active)
+    pc.key("shift"); time.sleep(1); pc.type("stipple\n"); ok("the desktop comes", until(lambda: shell.ask("pgrep -u alex -x plasmashell", 20 * SLOW)[0] == 0, 120, 2), f"after {time.time() - begin:.0f} s")
+    for wait in 15, 20: time.sleep(wait * SLOW); pc.shot()
+    print(shell.ask("ps -u alex -o etimes=,args= --sort=start_time | grep -i 'stipple\\|plasmashell\\|kwin' | cut -c1-140 | head -12", 30 * SLOW)[1])
+    said = shell.ask("coredumpctl --no-pager --no-legend list 2>&1 | tail -8", 60 * SLOW)[1]; ok("nothing has crashed", "No coredumps" in said or not said, said)
+    print("--- what it complains about"); print(shell.ask("journalctl -b -p 3 --no-pager -o cat | cut -c1-200 | sort | uniq -c | sort -rn | head -25", 60 * SLOW)[1])
+    print("--- slowest"); print(shell.ask("systemd-analyze; systemd-analyze blame --no-pager | head -8; free -m | head -2; df -h /var /boot | tail -2", 60 * SLOW)[1])
+    shell.ask("systemctl poweroff", 3); ok("it switches itself off", until(lambda: not pc.alive(), 120)); stop()
+    print(f"{len(bad)} bad" if bad else "ALL GOOD"); return 1 if bad else 0
+
+
+def stop(): subprocess.run(["pkill", "-f", f"^qemu-system-x86_64.*file={DISK}"])
+
+
+def text():
+    """Writes the pictures to the screen as text, smaller: for places where nothing else can be got out of a machine."""
+    import base64, io
+    from PIL import Image
+    for f in sorted(pathlib.Path("/shots").glob("install-*.png")):
+        if f.name.startswith("install-real-") and f != sorted(f.parent.glob("install-real-*.png"))[-1]: continue
+        out = io.BytesIO(); Image.open(f).convert("RGB").save(out, "JPEG", quality=70); code = base64.b64encode(out.getvalue()).decode(); print("PICTURE", f.stem)
+        for i in range(0, len(code), 4000): print("P:" + code[i:i + 4000])
 
 
 def judge():
@@ -197,4 +286,6 @@ if __name__ == "__main__":
     elif what in ("key", "type", "shot"): do(PC(rest[0]), what, *rest[1:])
     elif what == "wish": (W / "wish").write_text(" ".join(rest) + "\n")
     elif what == "judge": sys.exit(judge())
-    elif what == "stop": subprocess.run(["pkill", "-f", f"^qemu-system-x86_64.*file={DISK}"])
+    elif what == "first": sys.exit(first())
+    elif what == "text": text()
+    elif what == "stop": stop()

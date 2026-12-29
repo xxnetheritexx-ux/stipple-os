@@ -7,6 +7,11 @@ on:
     workflows: [System]
     types: [completed]
   workflow_dispatch:
+    inputs:
+      practise:
+        description: Only practise with the published installer, on a virtual PC, and make nothing new
+        type: boolean
+        default: false
 
 concurrency:
   group: installer
@@ -22,7 +27,7 @@ jobs:
   plan:
     name: Is it time for a new one?
     if: >-
-      github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' &&
+      (github.event_name == 'workflow_dispatch' && !inputs.practise) || (github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.head_branch == github.event.repository.default_branch)
     runs-on: ubuntu-26.04
     permissions:
@@ -52,6 +57,27 @@ jobs:
           END
           gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Stipple OS, $(date -u +%-d\ %B\ %Y)" --notes-file notes.md
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  practise:
+    name: Practise (${{ matrix.name }})
+    if: github.event_name == 'workflow_dispatch' && inputs.practise
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        name: [stipple, stipple-gtx]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Make room
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+      - name: A complete installation
+        env:
+          NAME: ${{ matrix.name }}
+          SHOW: true
+        run: |
+          sudo modprobe -a loop btrfs ext4 vfat || true; ls -l /dev/kvm || true
+          tests/bench/practise.sh "$GITHUB_REPOSITORY" "$NAME" pictures
 
   setup:
     name: Stipple Setup for Windows
