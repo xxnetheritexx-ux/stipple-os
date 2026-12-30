@@ -136,7 +136,7 @@ namespace Stipple
             var share = page.Put(new Share { All = whole, Used = files, Least = place.Least, Most = place.Room }, 20, 142, 880, 58, box); var legend = page.Put(new Legend(), 32, 214, 860, 22, box); page.Put(new Words("Move the red point, or use the arrow keys. This can't be changed easily later.", 12.5, Style.Faint), 32, 252, 860, 20, box);
             Action show = () => { wanted = share.Given; var games = (wanted - 45 * Think.GB) / (90 * Think.GB); number.Say(Think.Size(wanted)); note.Change(games >= 2 ? "Enough for the system and about " + games + " big games." : games == 1 ? "Enough for the system and one big game." : "Enough for the system and some smaller games."); legend.Set(place.From == null ? null : "Files in " + (place.From.letter == "" ? "Windows" : place.From.letter + ":"), files, whole - files - wanted, wanted); };
             share.Changed += show; share.Given = wanted; show();
-            var shut = Think.Shut(facts, Size, place); if (shut > 0) page.Put(new Row("lock", "BitLocker locks this drive, so there is only what Windows gives", "For up to " + Think.Size(shut) + ": turn BitLocker off in Windows, wait until that is done, and open this again."), 40, y + 312, 920, 62);
+            var shut = Think.Shut(facts, Size, place); if (shut > 0) page.Put(new Row("lock", "BitLocker locks this drive, so there is only what Windows gives", "For up to " + Think.Size(shut) + ": turn “Device encryption” or BitLocker off in Windows' settings, wait until that is done, and open this again."), 40, y + 312, 920, 62);
             page.Next = page.Button("Next", "red", "arrow-right", You); page.Back = page.Button("Back", "plain", "", Check); window.Show(page); share.Select();
         }
 

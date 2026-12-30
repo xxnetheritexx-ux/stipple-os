@@ -105,7 +105,7 @@ def _forget_shadows(device: str) -> bool:
 def smaller(disk: str, part: str, size: int, say=lambda step, share: None) -> dict:
     """The drive gets exactly this many bytes, files and all. Hands back what "find" knows about it afterwards."""
     say("Looking at the disk", -1); p = find(disk, part)
-    if p["kind"] != "ntfs": raise Trouble("BitLocker locks this drive. Turn it off in Windows first." if "bitlocker" in p["kind"].lower() else "This is not a drive of Windows.")
+    if p["kind"] != "ntfs": raise Trouble("BitLocker (“Device encryption”) locks this drive. Turn it off in Windows first." if "bitlocker" in p["kind"].lower() else "This is not a drive of Windows.")
     if p["size"] <= size: print("it is small enough already"); return p
     if p["mounted"] or p["used"]: raise Trouble("Windows' drive is in use.")
     if size < GB or size % p["sector"]: raise Trouble("This size is not possible.")

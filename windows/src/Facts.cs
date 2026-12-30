@@ -221,7 +221,7 @@ namespace Stipple
             else
             {
                 var why = windows == null ? "" : windows.parts.Select(p => p.why ?? "").FirstOrDefault(w => w != "") ?? "";
-                if (Shut(f, download) > 0) say(Level.Stop, "folder", "BitLocker keeps the room", "Turn BitLocker off for this drive in Windows, wait until that is done, and check again. Then there are up to " + Size(Shut(f, download)) + ".");
+                if (Shut(f, download) > 0) say(Level.Stop, "folder", "BitLocker keeps the room", "Turn “Device encryption” or BitLocker off in Windows' settings, wait until that is done, and check again. Then there are up to " + Size(Shut(f, download)) + ".");
                 else say(Level.Stop, "folder", "Not enough room", "Stipple needs at least " + Size(Smallest) + ". Delete or move some big files, empty the bin, restart, and check again." + (why == "" ? "" : " Windows says: " + why));
             }
 

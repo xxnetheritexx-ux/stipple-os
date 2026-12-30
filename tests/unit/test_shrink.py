@@ -65,7 +65,7 @@ def test_trouble_in_the_middle_says_so(pc):
 
 @pytest.mark.parametrize("change, words", [
     (lambda l: l["blockdevices"][1].update(ptuuid="x"), "disk with Windows was not found"), (lambda l: l["blockdevices"][0].update(ptuuid=DISK.upper()), "same id"), (lambda l: l["blockdevices"][1]["children"].pop(), "drive was not found"),
-    (lambda l: l["blockdevices"][1].update(pttype="dos"), "can't be changed"), (lambda l: l["blockdevices"][1].update(ro=True), "can't be changed"), (lambda l: l["blockdevices"][1]["children"][1].update(fstype="BitLocker"), "BitLocker locks"),
+    (lambda l: l["blockdevices"][1].update(pttype="dos"), "can't be changed"), (lambda l: l["blockdevices"][1].update(ro=True), "can't be changed"), (lambda l: l["blockdevices"][1]["children"][1].update(fstype="BitLocker"), "locks this drive"),
     (lambda l: l["blockdevices"][1]["children"][1].update(fstype="btrfs"), "not a drive of Windows"), (lambda l: l["blockdevices"][1]["children"][1].update(mountpoints=["/mnt"]), "in use"), (lambda l: l["blockdevices"][1]["children"][1].update(children=[{"name": "dm-0", "mountpoints": [None]}]), "in use")])
 def test_only_this_one_drive(pc, change, words):
     pc.disk(change); shrink.main(); assert [l.split()[0] for l in pc.ran()] == ["lsblk"] and words in pc.pages[0][1]

@@ -68,7 +68,7 @@ If Windows starts again by itself in step 7, open Stipple Setup once more, or pr
 
 If nothing changes on the screen for more than 20 minutes in step 7 (before that, it may still be installing itself), hold the power button until the PC is off, and switch it on again: Windows starts as always. Open Stipple Setup, press *Restart and install* once more, and in the list choose the line with *simple picture*.
 
-**About the room:** Windows can't move all of its own files while it runs, so often it gives only a part of what is free. The installer then does the rest after the restart, before anything else, and shows how far it is. Don't switch the PC off during that. Afterwards, Windows checks its drive once at its next start, and its restore points are gone. When BitLocker locks the drive, there is only what Windows gives, and the page tells you how much more there would be without it.
+**About the room:** Windows can't move all of its own files while it runs, so often it gives only a part of what is free. The installer then does the rest after the restart, before anything else, and shows how far it is. Don't switch the PC off during that. Afterwards, Windows checks its drive once at its next start, and its restore points are gone. When BitLocker (*Device encryption* in Windows' settings) locks the drive, there is only what Windows gives, and the page tells you how much more there would be without it.
 
 **To remove it:** open *Stipple Setup* in Windows and choose *Remove Stipple*. Windows gets its room back.
 
