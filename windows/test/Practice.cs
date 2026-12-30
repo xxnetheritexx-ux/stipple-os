@@ -114,6 +114,7 @@ namespace Stipple
                 Ok("all " + iso.Files.Count + " files arrived, " + Think.Size(iso.Total), wrong.Count == 0, string.Join(", ", wrong.Take(5)));
             }
             var answers = File.ReadAllText(pc.Volume(notes.installer) + @"stipple\answers.json"); Ok("the answers", answers.Contains("\"name\":\"alex\"") && answers.Contains(notes.installer.Trim('{', '}')));
+            var note = pc.Volume(notes.installer) + @"stipple\room.txt"; Ok("no complaint from the installer", work.Complaint(facts) == ""); File.WriteAllText(note, "a reason\n"); Ok("finds it when there is one", work.Complaint(facts) == "a reason", work.Complaint(facts)); File.Delete(note);
             var more = Files(); Ok("Windows' own start files are the same", files.All(f => more.ContainsKey(f.Key) && more[f.Key] == f.Value)); Ok("ours are next to them", more.Keys.Except(files.Keys).Count() == 4 && more.Keys.Except(files.Keys).All(f => f.StartsWith(Work.Setup, StringComparison.OrdinalIgnoreCase)), string.Join(" ", more.Keys.Except(files.Keys)));
             var order = Entry.Order(pc.Get("BootOrder")); var line = Entry.Parse(pc.Get("Boot" + order.Last().ToString("X4"))); Ok("one more line at the end of the PC's list", line != null && line.Name == Work.Name && line.File == Work.Setup + "shimx64.efi", List()); Ok("fast start is off", Settings().StartsWith("fast start 0"), Settings());
             work.Install(); Ok("the next start goes into the installer", pc.Restarts == 1 && Entry.Order(pc.Get("BootNext")).SequenceEqual(new[] { order.Last() }), Settings());
