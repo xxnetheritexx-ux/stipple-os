@@ -53,7 +53,7 @@ There are two builds. **stipple** is for GTX 16, RTX 20 and newer, and for AMD a
 2. Get **StippleSetup.exe** from the [newest release](../../releases/latest) and open it. Windows warns about it, because it isn't signed. *More info*, then *Run anyway*.
    - No *Run anyway*? Then Windows 11's *Smart App Control* is on, and it blocks every program without a signature. You can turn it off in *Windows Security* → *App & browser control* → *Smart App Control settings*, and on again when you are done. (Before the updates of April 2026, Windows could not turn it on again. Update first.)
 3. It checks your PC and tells you if something is in the way.
-4. Choose how much room Stipple gets. Windows keeps the rest, and your files stay where they are.
+4. Choose how much room Stipple gets: up to everything that is free, except 20 GB that stay for Windows. Your files stay where they are.
 5. Choose a name and a password. If your drive is locked with BitLocker, write down the recovery key that it shows you.
 6. It downloads about 7 GB and prepares everything. **Take a photo of the last page**, then press *Restart and install*.
 7. Stipple installs itself, asks nothing and restarts. Then a **blue screen** appears once and waits for you: it asks whether the PC may trust Stipple's key. Choose with the arrow keys and Enter: *Enroll MOK*, *Continue*, *Yes*. Type `universalblue` (it stays invisible), then choose *Reboot*. The first start takes a few minutes, and the PC may restart by itself once more.
@@ -67,6 +67,8 @@ From then on, the PC asks at every start which system you want:
 If Windows starts again by itself in step 7, open Stipple Setup once more, or press F8, F11 or F12 right after switching the PC on and choose *Install Stipple OS*.
 
 If nothing changes on the screen for more than 20 minutes in step 7 (before that, it may still be installing itself), hold the power button until the PC is off, and switch it on again: Windows starts as always. Open Stipple Setup, press *Restart and install* once more, and in the list choose the line with *simple picture*.
+
+**About the room:** Windows can't move all of its own files while it runs, so often it gives only a part of what is free. The installer then does the rest after the restart, before anything else, and shows how far it is. Don't switch the PC off during that. Afterwards, Windows checks its drive once at its next start, and its restore points are gone. When BitLocker locks the drive, there is only what Windows gives, and the page tells you how much more there would be without it.
 
 **To remove it:** open *Stipple Setup* in Windows and choose *Remove Stipple*. Windows gets its room back.
 
