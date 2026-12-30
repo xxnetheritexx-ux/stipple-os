@@ -251,7 +251,7 @@ namespace Stipple
         void Ready()
         {
             var no = work.Complaint(facts); if (no != "") { Not(no); return; }
-            var page = new Page("READY", "With the next restart, Stipple " + (work.Rest(facts) > 0 ? "makes the rest of its room and installs itself. You see how far it is." : "installs itself and asks nothing.") + " After that, the PC may restart by itself once or twice more.");
+            var page = new Page("READY", (work.Rest(facts) > 0 ? "The next restart makes the rest of the room and installs Stipple." : "With the next restart, Stipple installs itself and asks nothing.") + " Then the PC may restart by itself once or twice more.");
             // the blue screen comes with Secure Boot and without it. Once the PC knows the key, Secure Boot can be turned on at any time
             var box = page.Put(new Box(), 40, 184, 920, 274); page.Put(new Caps("Take a photo of this page"), 32, 26, 500, 18, box); page.Put(new Words("Once, a blue screen asks whether you trust Stipple. It speaks English and waits for you. Choose these, one after the other.", 13.5, Style.Dim), 32, 50, 850, 22, box); var n = 0;
             foreach (var step in new[] { "Enroll MOK", "Continue", "Yes", "universalblue", "Reboot" }) { int column = n % 3, line = n / 3; page.Put(new Numbered(n + 1, step, n == 3 ? "type this password, it stays invisible" : "arrow keys, then Enter"), 32 + column * 288, 92 + line * 84, 276, 74, box); n++; }
