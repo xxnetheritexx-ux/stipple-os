@@ -171,13 +171,14 @@ jobs:
         with:
           name: drive-${{ matrix.machine }}
           path: drive
-      # with the same tools as in the installer
+      # with the same tools as in the installer, which don't come from the updates
       - name: The tool, with drives of its own and with this one
         run: |
           docker build -q -t tools - <<'END'
           FROM quay.io/fedora/fedora:45
-          RUN dnf -y -q install --setopt=install_weak_deps=False ntfsprogs ntfs-3g util-linux python3
+          RUN dnf -y -q install --disablerepo='*updates*' --setopt=install_weak_deps=False ntfsprogs ntfs-3g util-linux python3
           END
+          docker run --rm tools rpm -q ntfsprogs util-linux; docker run --rm --privileged -v /dev:/dev tools lsblk --properties-by blkid --output NAME,TYPE,SIZE,PTTYPE,PTUUID,PARTN,PARTUUID,FSTYPE
           docker run --rm --privileged -v /dev:/dev -v "$PWD:/src:ro" tools python3 -B /src/tests/bench/shrinking.py
           docker run --rm --privileged -v /dev:/dev -v "$PWD:/src:ro" -v "$PWD/drive:/drive" tools /src/tests/bench/smaller.sh /drive
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

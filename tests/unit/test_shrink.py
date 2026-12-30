@@ -71,6 +71,14 @@ def test_only_this_one_drive(pc, change, words):
     pc.disk(change); shrink.main(); assert [l.split()[0] for l in pc.ran()] == ["lsblk"] and words in pc.pages[0][1]
 
 
+def test_when_lsblk_knows_no_ids(pc):
+    """Seen on one of GitHub's machines."""
+    table = {"partitiontable": {"label": "gpt", "id": DISK.upper(), "partitions": [{"node": "/dev/nvme0n1p1", "uuid": "E"}, {"node": "/dev/nvme0n1p3", "uuid": WIN.upper()}]}}
+    def bare(l): d = l["blockdevices"][1]; d.update(ptuuid=None, pttype=None); [p.update(partuuid=None, partn=None, fstype=None) for p in d["children"]]
+    pc.disk(bare); pc.tool("sfdisk", more=f"[[ $1 == --json ]] && cat <<'X' && exit 0\n{json.dumps(table)}\nX\n"); pc.tool("blkid", "ntfs"); shrink.main()
+    assert f"ntfsresize --size {SIZE} /dev/nvme0n1p3" in pc.changed() and "partx --update --nr 3 /dev/nvme0n1" in pc.changed() and not pc.pages
+
+
 def test_small_enough_already(pc): pc.disk(lambda l: l["blockdevices"][1]["children"][1].update(size=SIZE)); shrink.main(); assert [l.split()[0] for l in pc.ran()] == ["lsblk"] and not pc.pages
 
 

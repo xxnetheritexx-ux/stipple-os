@@ -39,11 +39,28 @@ def _do(argv: list, text: str = "") -> str:
     return run.stdout
 
 
+BY = "blkid"
+
+
+def _ids(d: dict) -> None:
+    """lsblk doesn't get to know the ids everywhere. Then they come from the partition table itself."""
+    parts = d.get("children") or []
+    if not d.get("size") or d.get("type") not in ("disk", "loop") or d.get("ptuuid") and all(p.get("partuuid") for p in parts): return
+    ask = lambda *argv: subprocess.run(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, errors="replace").stdout.strip()
+    try: table = json.loads(ask("sfdisk", "--json", f"/dev/{d['name']}") or "{}").get("partitiontable") or {}
+    except ValueError: return
+    d.update(ptuuid=table.get("id"), pttype=table.get("label")); known = {p.get("node"): p for p in table.get("partitions") or []}
+    for p in parts:
+        if own := known.get(f"/dev/{p['name']}"): p.update(partuuid=own.get("uuid"), partn=p.get("partn") or int(re.search(r"\d+$", p["name"])[0]), fstype=p.get("fstype") or ask("blkid", "-p", "-o", "value", "-s", "TYPE", f"/dev/{p['name']}"))
+
+
 def find(disk: str, part: str) -> dict:
     """The drive, with everything that matters, read from the disk itself. "disk" and "part" are the ids from the partition table."""
-    found = json.loads(_do(["lsblk", "--properties-by", "blkid", "--json", "--bytes", "--output", "NAME,TYPE,PTTYPE,PTUUID,PARTUUID,PARTN,START,SIZE,FSTYPE,RO,LOG-SEC,MOUNTPOINTS"]))["blockdevices"]
+    found = json.loads(_do(["lsblk", "--properties-by", BY, "--json", "--bytes", "--output", "NAME,TYPE,PTTYPE,PTUUID,PARTUUID,PARTN,START,SIZE,FSTYPE,RO,LOG-SEC,MOUNTPOINTS"]))["blockdevices"]
+    for d in found: _ids(d)
     same = lambda a, b: bool(b) and (a or "").lower() == b.strip("{}").lower()
     disks = [d for d in found if d.get("type") in ("disk", "loop") and same(d.get("ptuuid"), disk)]
+    if len(disks) != 1: print("disks:", [[d.get(k) for k in ("name", "type", "size", "pttype", "ptuuid")] for d in found], flush=True)
     if len(disks) != 1: raise Trouble("The disk with Windows was not found." if not disks else "Two disks have the same id.")
     d = disks[0]; parts = [p for p in d.get("children") or [] if same(p.get("partuuid"), part)]
     if len(parts) != 1: raise Trouble("Windows' drive was not found.")

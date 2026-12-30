@@ -42,6 +42,8 @@ if ($What -eq 'make') {
     Say ('Windows can make this drive of {0:0.0} GB as small as {1:0.0} GB, although only {2:0.0} GB of it are in use' -f ($p.Size / 1e9), ($size.SizeMin / 1e9), (($v.Size - $v.SizeRemaining) / 1e9)); Ok 'it is a hard one' ($size.SizeMin -gt 1.5 * ($v.Size - $v.SizeRemaining))
     # nearly as small as it gets. A new restore point needs some room, too
     $answers = @{ disk = "$((Get-Disk -Number $p.DiskNumber).Guid)".Trim('{', '}'); windows = "$($p.Guid)".Trim('{', '}'); size = [int64]([Math]::Ceiling(($v.Size - $v.SizeRemaining + 900MB) / 1MB) * 1MB); enough = $true } | ConvertTo-Json; $answers | Out-Host; [IO.File]::WriteAllText("$Folder\answers.json", $answers)
+    # let go of it properly, as a restart does
+    $null = Invoke-CimMethod -InputObject (Get-CimInstance Win32_Volume -Filter "DriveLetter='W:'") -MethodName Dismount -Arguments @{ Force = $true; Permanent = $false }
     Disks "select vdisk file=$file", 'detach vdisk'
 } else {
     Disks "select vdisk file=$file", 'attach vdisk'; $want = Get-Content "$Folder\answers.json" -Raw | ConvertFrom-Json; $p = $null

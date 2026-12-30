@@ -69,6 +69,7 @@ def main():
         def refused(what, words, *args):
             before = d.parts(); said, _, e = attempt(*args); ok(f"refuses {what}", e is not None and not e.changed and words in str(e) and "--size " not in said.replace("--no-action --size", ""), str(e)); ok("      and leaves the disk alone", d.parts() == before)
         try:
+            shrink.BY = "none"; other = shrink.find(DISK, WIN); shrink.BY = "blkid"; ok("finds the drive in two ways", other == shrink.find(DISK, WIN) and other["kind"] == "ntfs", other)
             refused("another disk", "not found", "11111111-0000-0000-0000-000000000000", WIN, new); refused("another drive", "not found", DISK, "11111111-0000-0000-0000-000000000000", new)
             refused("a size that is too small for the files", "more room", DISK, WIN, new); refused("no size at all", "not possible", DISK, WIN, 5 * MB); refused("half a sector", "not possible", DISK, WIN, new + 100)
             with d.open(): (d.at / "large").unlink()
@@ -80,7 +81,7 @@ def main():
             d.files = d.look()
             # an entry for restore points, as Windows writes it
             with open(d.part, "r+b", buffering=0) as f: f.seek(shrink.SHADOWS); old = f.read(512); f.seek(shrink.SHADOWS); f.write(shrink.SIGN + bytes.fromhex("0200000001000000001e000000000000") + bytes(16) + (3 * 10 ** 9).to_bytes(8, "little") + b"\x07" * 200 + old[256:])
-            said, steps, e = attempt(DISK, WIN, new); moved = re.findall(r"Needed relocations : (\d+)", said); ok("makes the drive smaller", e is None, str(e or "")); ok("although many files were in the way", moved and int(moved[0]) > 5000, moved[:1])
+            said, steps, e = attempt(DISK, WIN, new); moved = re.findall(r"Needed relocations : (\d+)", said); ok("makes the drive smaller", e is None, f"{e}: {said[-1500:]}" if e else ""); ok("although many files were in the way", moved and int(moved[0]) > 5000, moved[:1])
             shares = [s for s in steps if s[0] == "Moving Windows' files" and s[1] >= 0]; ok("and says how far it is", len(shares) > 5 and shares == sorted(shares) and shares[-1][1] == 1.0, [s for n, s in enumerate(steps) if n == 0 or steps[n - 1][0] != s[0]])
             now = d.parts(); ok("only the size of this one drive has changed", [{k: v for k, v in p.items() if k != "size" or n != 1} for n, p in enumerate(now)] == [{k: v for k, v in p.items() if k != "size" or n != 1} for n, p in enumerate(d.table)] and now[1]["size"] * 512 == new, now[1])
             ok("the system knows the new size", int(sh("blockdev", "--getsize64", d.part)) == new); ok(f"all {len(d.files)} files are the same", d.look() == d.files)
