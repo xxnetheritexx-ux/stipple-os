@@ -26,6 +26,7 @@ namespace Stipple
         public abstract string Volume(string guid);                          // a partition without a letter as a folder
         public abstract string Notes { get; set; }                           // what this program remembers; null: nothing
         public abstract void Restart();
+        public abstract string Text(string file);                            // one of the files that this program brings along
         public virtual void Log(string text) { }
     }
 
@@ -44,6 +45,9 @@ namespace Stipple
     {
         [DataMember] public string disk = "", partition = "", language = "", keyboard = "", timezone = "", name = "", full = "", password = "";
         [DataMember] public long freed;
+        [DataMember(EmitDefaultValue = false)] public string windows;        // shrink.py reads these: the drive that has to get even smaller, before anything else happens,
+        [DataMember(EmitDefaultValue = false)] public long size;             // down to this size,
+        [DataMember(EmitDefaultValue = false)] public bool enough;           // and whether there is enough room for Stipple even if that is not possible
     }
 
     [DataContract]
@@ -159,6 +163,12 @@ namespace Stipple
             });
         }
 
+        /// <summary>One more step for the installer, in front of all others: it makes Windows' drive as small as the person wants it. Windows could not do all of that by itself.</summary>
+        public static string First(string script)
+        {
+            return "# Added by Stipple Setup.\n%pre --interpreter=/usr/bin/python3 --log=/tmp/stipple-shrink.log\n" + script.Replace("\r", "").TrimEnd() + "\n%end\n\n%post --nochroot\ncp /tmp/stipple-shrink.log /mnt/sysroot/var/log/stipple-shrink.log 2>/dev/null || true\n%end\n\n";
+        }
+
         /// <summary>Copies the installer into a folder. "extra" are files of our own, which win.</summary>
         void Fill(Iso iso, string folder, Dictionary<string, string> extra)
         {
@@ -184,7 +194,7 @@ namespace Stipple
             {
                 var iso = Look(pieces); var menu = Menu(iso.Text("EFI/BOOT/grub.cfg"), false);
                 var plan = Think.Make(place, wanted, Think.Installer(iso.Total));
-                var notes = new Notes { step = "room", disk = plan.disk, part = plan.part, from = plan.from, end = place.End, size = plan.part == "" ? 0 : place.From.size, fast = facts.fast, utc = facts.utc }; Save(notes);
+                var notes = new Notes { step = "room", disk = plan.disk, part = plan.part, from = plan.final, end = place.End, size = plan.part == "" ? 0 : place.From.size, fast = facts.fast, utc = facts.utc }; Save(notes);
                 pc.Log("plan " + Facts.Write(plan));
                 try
                 {
@@ -192,8 +202,11 @@ namespace Stipple
                     var letter = "";
                     Run("room", plan, said => { if (said.step == "partition") { notes.installer = said.guid; Save(notes); } if (said.step == "ready") letter = said.letter; Progress(0, said.step == "room" ? .5 : said.step == "partition" ? .7 : 1); });
                     if (letter == "" || notes.installer == "") throw new Trouble("Windows made no partition for the installer.");
-                    answers.disk = Bare(plan.disk); answers.partition = Bare(notes.installer); answers.freed = plan.Freed;
-                    Fill(iso, pc.Drive(letter), new Dictionary<string, string> { { "EFI/BOOT/grub.cfg", menu }, { "stipple/answers.json", Facts.Write(answers) } });
+                    answers.disk = Bare(plan.disk); answers.partition = Bare(notes.installer); answers.freed = plan.enough ? plan.Freed : plan.at - plan.final;
+                    answers.windows = plan.More ? Bare(plan.part) : null; answers.size = plan.More ? plan.final - place.From.offset : 0; answers.enough = plan.More && plan.enough;
+                    var extra = new Dictionary<string, string> { { "EFI/BOOT/grub.cfg", menu }, { "stipple/answers.json", Facts.Write(answers) } };
+                    if (plan.More) extra["osbuild.ks"] = First(pc.Text("shrink.py")) + iso.Text("osbuild.ks");
+                    Fill(iso, pc.Drive(letter), extra);
                     Progress(2, 0); Run("hide", new Order { disk = plan.disk, part = notes.installer });
                     Start(iso, menu); Progress(2, 1);
                     notes.step = "ready"; Save(notes);
@@ -298,6 +311,18 @@ namespace Stipple
         {
             var order = Listed(); var number = yes ? Find(facts) : Entries().Where(e => e.Value.File.EndsWith(@"\bootmgfw.efi", StringComparison.OrdinalIgnoreCase)).Select(e => e.Key).Cast<ushort?>().FirstOrDefault() ?? throw new Trouble("Windows is not in this PC's list of systems.");
             order.Remove(number); order.Insert(0, number); pc.Set("BootOrder", Entry.Order(order));
+        }
+
+        /// <summary>The room that was made and that Windows would get back.</summary>
+        public long Made(Facts facts) { var notes = Notes; return notes.end - notes.from - Rest(facts); }
+        /// <summary>How much of the room is still Windows': the installer takes it when it starts. 0 when that is done, or when there is nothing to do.</summary>
+        public long Rest(Facts facts) { var notes = Notes; var part = notes == null ? null : facts.disks.Where(d => Same(d.guid, notes.disk)).SelectMany(d => d.parts).FirstOrDefault(p => Same(p.guid, notes.part)); return part == null ? 0 : Math.Max(0, part.End - notes.from) / Think.MB * Think.MB; }
+
+        /// <summary>What the installer has left here when it went back to Windows because the room could not be made.</summary>
+        public string Complaint(Facts facts)
+        {
+            var notes = Notes; var part = Inside(facts, notes).FirstOrDefault(p => Same(p.guid, notes.installer)); if (part == null) return "";
+            try { return File.ReadAllText(Path.Combine(Path.Combine(string.IsNullOrEmpty(part.path) ? pc.Volume(part.guid) : part.path, "stipple"), "room.txt")).Trim(); } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException || e is NotSupportedException) { return ""; }
         }
 
         // ---- the way back

@@ -25,7 +25,7 @@
     <Compile Include="src/*.cs" />
     <Compile Include="test/Lab.cs;test/Practice.cs;test/Quiet.cs" Condition="'$(Lab)' == 'yes'" />
     <AssemblyMetadata Include="Project" Value="$(Project)" />
-    <EmbeddedResource Include="data/dots.txt;data/places.txt;data/planet.png;data/stipple.ico;data/*.ttf;scripts/*.ps1" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="data/dots.txt;data/places.txt;data/planet.png;data/stipple.ico;data/*.ttf;scripts/*.ps1;../system_files/usr/lib/stipple/stipple/shrink.py" LogicalName="%(Filename)%(Extension)" />
     <Reference Include="System.Windows.Forms" /><Reference Include="System.Drawing" /><Reference Include="System.Runtime.Serialization" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>

@@ -121,6 +121,7 @@ namespace Stipple
         public override void Close() { if (mounted != null) Run("mountvol.exe", mounted + " /D"); mounted = null; }
         public override string Drive(string letter) { return letter + @":\"; }
         public override string Volume(string guid) { return @"\\?\Volume{" + guid.Trim('{', '}') + @"}\"; }
+        public override string Text(string file) { return Own.Text(file); }
 
         // ---- notes, log, restart
 

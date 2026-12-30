@@ -149,9 +149,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: stipple, screen: pictures }
+          - { name: stipple, screen: pictures, room: stuck }                     # Windows can't give all of its free room, and the installer has to take the rest
           - { name: stipple-gtx, screen: pictures }
-          - { name: stipple, screen: text }                                      # when the installer's pictures don't start on a PC, it goes on like this
+          - { name: stipple, screen: text, room: little }                        # when the installer's pictures don't start on a PC, it goes on like this. And Windows gives hardly anything
           - { name: stipple-gtx, screen: simple, secure: 'off' }                 # the line in the list for a screen that stays black. And a PC with Secure Boot turned off
     env:
       NAME: ${{ matrix.name }}
@@ -169,7 +169,7 @@ jobs:
         run: |
           what=$GITHUB_REPOSITORY; new=$RUNNER_TEMP/new.iso
           if [[ -n $TAG ]]; then disk/fetch.sh "$TAG" "$NAME" "$new"; what=$new; fi
-          tests/bench/practise.sh make "$what" "$NAME" ${{ matrix.secure }}; rm -f "$new"
+          tests/bench/practise.sh make "$what" "$NAME" ${{ matrix.secure }} ${{ matrix.room }}; rm -f "$new"
       - name: Does it always start?
         env:
           STARTS: ${{ inputs.starts || 12 }}

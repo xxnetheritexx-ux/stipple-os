@@ -8,6 +8,7 @@
     install.py judge                 looks at the disk afterwards
     install.py first                 the first starts of what was installed, the way a person does it: blue screen, password, desktop, menu, Windows. And a look inside
 """
+import contextlib
 import hashlib
 import json
 import os
@@ -63,17 +64,42 @@ def build(folder, secure=True):
         image = W / f"part{p['PartitionNumber']}.img"; sh("truncate", "-s", p["Size"], image); name = p["Label"] or ("Windows" if p["DriveLetter"] == "C" else "")
         if p["FileSystem"] == "NTFS":
             sh("mkntfs", "-F", "-Q", "-q", "-L", name or "Recovery", image); (W / "hello.txt").write_text("a file of the person's own\n" * 5000)
-            for n in range(20): sh("ntfscp", "-q", image, W / "hello.txt", f"file{n}.txt")
+            if p["DriveLetter"] == "C":                                          # something large in front, so that the files come to lie behind it: at the end of the drive, where the installer has to take them away
+                (W / "empty").write_text(""); sh("ntfscp", "-q", image, W / "empty", "large"); sh("ntfsfallocate", "-q", "-l", p["Size"] * 95 // 100, image, "large")
+                with opened(image) as at: (at / "big.bin").write_bytes(os.urandom(300 << 20)); [shutil.copy(W / "hello.txt", at / f"file{n}.txt") for n in range(3000)]; (at / "large").unlink()
+                theirs = ntfs(image)
+            else: [sh("ntfscp", "-q", image, W / "hello.txt", f"file{n}.txt") for n in range(20)]
         elif p["FileSystem"] == "FAT32":
             sh("mkfs.vfat", "-F", "32", "-n", p["Label"] or "SYSTEM", image, stdout=subprocess.DEVNULL); source = folder / "esp" if p["GptType"].strip("{}").lower() == EFI else folder / f"drive-{notes['installer'].strip('{}')}"
             if source.name == "esp": sh("7z", "x", "-y", f"-o{W}/shell", OVMF / "UefiShell.iso", stdout=subprocess.DEVNULL); windows(source)
             for item in source.iterdir(): sh("mcopy", "-s", "-i", image, item, "::/")
         sh("dd", f"if={image}", f"of={DISK}", "bs=1M", f"seek={p['Offset'] // (1 << 20)}", "conv=notrunc,sparse", "status=none"); image.unlink()
         if name != "STIPPLE" and p["GptType"].strip("{}").lower() != EFI: prints[p["Guid"].strip("{}").lower()] = print_of(p["Offset"], p["Size"])
-    (W / "before.json").write_text(json.dumps({"disk": disk, "notes": notes, "prints": prints, "secure": secure}))
+    (W / "before.json").write_text(json.dumps({"disk": disk, "notes": notes, "prints": prints, "secure": secure, "files": theirs}))
     (W / "grub-first.cfg").unlink(missing_ok=True); shutil.copy(OVMF / "OVMF_VARS.secboot.fd", W / "vars.fd"); listed = {n: v for n, v in ((v["name"], v) for v in json.loads((folder / "vars.json").read_text())["variables"])}
     # the entry of a network card in the pretend list is only there for the tests of the program
     sh("virt-fw-vars", "--loglevel", "error", "--inplace", W / "vars.fd", "--set-json", folder / "vars.json", *([] if secure else ["--set-false", "SecureBootEnable"]), stdout=subprocess.DEVNULL); print("list:", sorted(listed)); sh("sfdisk", "-l", DISK); print(subprocess.run(["du", "-sh", W], capture_output=True, text=True).stdout)
+
+
+@contextlib.contextmanager
+def opened(drive, *how):
+    """A drive of Windows as a folder."""
+    at = pathlib.Path(tempfile.mkdtemp(prefix="ntfs-", dir="/run"))
+    try:
+        sh("ntfs-3g", *how, drive, at)
+        try: yield at
+        finally: sh("umount", at)
+    finally: at.rmdir()
+
+
+def ntfs(image, offset=0, size=0):
+    """Every file on a drive of Windows, with its checksum. And what ntfsresize thinks about the drive."""
+    loop = subprocess.run(["losetup", "--show", "-f", "-r", "-o", str(offset), *(["--sizelimit", str(size)] if size else []), image], capture_output=True, text=True, check=True).stdout.strip()
+    try:
+        with opened(loop, "-o", "ro") as at: found = {str(f.relative_to(at)): hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(at.rglob("*")) if f.is_file()}
+        info = subprocess.run(["ntfsresize", "--info", "--force", "--no-progress-bar", loop], capture_output=True, text=True); print("      ", *[l for l in info.stdout.splitlines() if re.match(r"Current (volume|device)|Space in use|You might|ERROR", l)], sep="  ")
+    finally: sh("losetup", "-d", loop)
+    return found if info.returncode == 0 else {"broken": info.stdout[-600:]}
 
 
 def windows(esp):
@@ -142,9 +168,13 @@ def start(name, more, at=W, disk=""):
 
 def watch(name, limit):
     """Only one can talk to the PC at a time. While this runs, others leave their wish in the file "wish": key NAMES…, type TEXT or shot."""
-    pc = PC(name); begin = time.time(); wish = W / "wish"; wish.unlink(missing_ok=True); due = 0
+    pc = PC(name); begin = time.time(); wish = W / "wish"; wish.unlink(missing_ok=True); due, seen, at = 0, b"", W / "look.ppm"
     while time.time() - begin < limit and pc.alive():
-        if time.time() - begin >= due: pc.shot(); due += 30
+        if time.time() - begin < 150 * SLOW and pc.shots < 14:                   # a lot goes by quickly in the beginning: whatever is new
+            pc.do("screendump", filename=str(at)); now = at.read_bytes() if at.exists() else b""
+            if sum(a != b for a, b in zip(now[::997], seen[::997])) > 12 or len(now) != len(seen): seen = now; pc.shot()
+            due = time.time() - begin + 30
+        elif time.time() - begin >= due: pc.shot(); due += 30
         if wish.exists():
             for line in wish.read_text().splitlines(): do(pc, *line.split(" "))
             wish.unlink()
@@ -307,7 +337,7 @@ def text():
     """Writes the pictures to the screen as text, smaller: for places where nothing else can be got out of a machine."""
     import base64, io
     from PIL import Image
-    real = sorted(pathlib.Path("/shots").glob("install-real-*.png")); some = set(real[1:6] + real[6::5] + real[-2:])                       # one every 30 seconds: that is a lot
+    real = sorted(pathlib.Path("/shots").glob("install-real-*.png")); some = set(real[1:16] + real[16::5] + real[-2:])                     # one every 30 seconds: that is a lot
     for f in sorted(pathlib.Path("/shots").glob("install-*.png")):
         if f in real and f not in some: continue
         out = io.BytesIO(); Image.open(f).convert("RGB").save(out, "JPEG", quality=70); code = base64.b64encode(out.getvalue()).decode(); print("PICTURE", f.stem)
@@ -321,8 +351,12 @@ def judge():
         if not yes: bad.append(what)
     table = {p["uuid"].lower(): p for p in json.loads(subprocess.run(["sfdisk", "--json", DISK], capture_output=True, text=True, check=True).stdout)["partitiontable"]["partitions"]}
     old = {p["Guid"].strip("{}").lower(): p for p in before["disk"]["Parts"]}; new = [p for u, p in table.items() if u not in old]
-    for u, p in old.items(): n = table.get(u); ok(f"partition {p['PartitionNumber']} is where it was", n and (n["start"] * 512, n["size"] * 512, n["type"].lower()) == (p["Offset"], p["Size"], p["GptType"].strip("{}").lower()))
-    for u, want in before["prints"].items(): ok(f"not one byte of partition {old[u]['PartitionNumber']} is different", print_of(old[u]["Offset"], old[u]["Size"]) == want)
+    less = next((u for u, p in old.items() if u == notes["part"].strip("{}").lower() and p["Offset"] + p["Size"] > notes["from"]), None)      # Windows could not make all of the room: the installer had to do the rest
+    for u, p in old.items(): n = table.get(u); size = notes["from"] - p["Offset"] if u == less else p["Size"]; ok(f"partition {p['PartitionNumber']} is " + ("smaller now, to the byte" if u == less else "where it was"), n and (n["start"] * 512, n["size"] * 512, n["type"].lower()) == (p["Offset"], size, p["GptType"].strip("{}").lower()), f"{n['size'] * 512 / 1e9:.1f} GB" if n else "")
+    for u, want in before["prints"].items():
+        if u == less: now = ntfs(DISK, old[u]["Offset"], table[u]["size"] * 512); ok(f"all {len(before['files'])} files of Windows are the same", now == before["files"], {k: v for k, v in now.items() if before["files"].get(k) != v})
+        else: ok(f"not one byte of partition {old[u]['PartitionNumber']} is different", print_of(old[u]["Offset"], old[u]["Size"]) == want)
+    if notes["part"]: ok("the installer had to make room" if less else "Windows had made all of the room", bool(less) == bool(before["disk"].get("Stuck")))
     for p in new: ok("new, and inside the room", notes["from"] <= p["start"] * 512 and (p["start"] + p["size"]) * 512 <= notes["end"], f"{p['node'][-9:]} {p['size'] * 512 / 1e9:.1f} GB {p['type']}")
     ok("there is something new", len(new) >= 2)
     esp = next(p for p in old.values() if p["GptType"].strip("{}").lower() == EFI)["Offset"]; names = files(esp, "/EFI"); print("      ", *names)

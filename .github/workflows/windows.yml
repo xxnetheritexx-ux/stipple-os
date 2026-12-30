@@ -4,9 +4,9 @@ name: Windows
 on:
   push:
     branches: [main]
-    paths: [windows/**, .github/workflows/windows.yml]
+    paths: [windows/**, system_files/usr/lib/stipple/stipple/shrink.py, .github/workflows/windows.yml]
   pull_request:
-    paths: [windows/**, .github/workflows/windows.yml]
+    paths: [windows/**, system_files/usr/lib/stipple/stipple/shrink.py, .github/workflows/windows.yml]
   workflow_dispatch:
     inputs:
       real:
@@ -132,10 +132,86 @@ jobs:
           Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime', 'Application Error', 'Windows Error Reporting' } -MaxEvents 6 -ErrorAction SilentlyContinue | ForEach-Object { "--- $($_.TimeCreated) $($_.ProviderName)"; $_.Message }
           if (Test-Path "$env:ProgramFiles\Stipple\setup.log") { '--- setup.log'; Get-Content "$env:ProgramFiles\Stipple\setup.log" -Encoding UTF8 }
 
+  # Windows can't move some of its own files, so the installer makes the rest of the room (stipple/shrink.py). Here with a drive that a real Windows has made and filled:
+  # it gets smaller the way it does on a PC, and in the end Windows says whether it is still in order.
+  drive:
+    name: A drive from ${{ matrix.like }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { like: Windows 11, machine: windows-2025 }
+          - { like: Windows 10, machine: windows-2022 }
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Make it, and fill it
+        shell: powershell
+        run: windows\test\shrink.ps1 make C:\drive
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: drive-${{ matrix.machine }}
+          path: C:\drive
+          compression-level: 1
+          retention-days: 1
+
+  smaller:
+    name: Make it smaller (${{ matrix.machine }})
+    needs: drive
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [windows-2025, windows-2022]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: drive-${{ matrix.machine }}
+          path: drive
+      # with the same tools as in the installer
+      - name: The tool, with drives of its own and with this one
+        run: |
+          docker build -q -t tools - <<'END'
+          FROM quay.io/fedora/fedora:45
+          RUN dnf -y -q install --setopt=install_weak_deps=False ntfsprogs ntfs-3g util-linux python3
+          END
+          docker run --rm --privileged -v /dev:/dev -v "$PWD:/src:ro" tools python3 -B /src/tests/bench/shrinking.py
+          docker run --rm --privileged -v /dev:/dev -v "$PWD:/src:ro" -v "$PWD/drive:/drive" tools /src/tests/bench/smaller.sh /drive
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: smaller-${{ matrix.machine }}
+          path: drive
+          compression-level: 1
+          retention-days: 1
+
+  order:
+    name: Does ${{ matrix.like }} still like it?
+    needs: smaller
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { like: Windows 11, machine: windows-2025 }
+          - { like: Windows 10, machine: windows-2022 }
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: smaller-${{ matrix.machine }}
+          path: C:\drive
+      - name: Look at it
+        shell: powershell
+        run: windows\test\shrink.ps1 look C:\drive
+
   # A change of the program that passes here goes to everybody. Runs by hand only test.
   publish:
     name: Put it on the newest release
-    needs: practice
+    needs: [practice, order]
     if: github.event_name == 'push'
     runs-on: ubuntu-26.04
     permissions:

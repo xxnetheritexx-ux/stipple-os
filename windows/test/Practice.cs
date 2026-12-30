@@ -26,6 +26,7 @@ namespace Stipple
             public override void Close() { real.Close(); }
             public override string Drive(string letter) { return real.Drive(letter); }
             public override string Volume(string guid) { return real.Volume(guid); }
+            public override string Text(string file) { return real.Text(file); }
             public override string Notes { get { return real.Notes; } set { real.Notes = value; } }
             public override void Log(string text) { real.Log(text); }
             public override void Restart() { Restarts++; }
@@ -76,7 +77,7 @@ namespace Stipple
             // these machines are rather full, and Windows' own drive matters most
             Think.Smallest = 25 * Think.GB; Ok("Windows starts with UEFI", RealPc.Uefi); var facts = Look(); Say("the look at the PC took until now"); Say(Facts.Write(facts).Replace("\"keys\":[", "\"keys\":[…"));
             foreach (var v in Think.Check(facts, 7 * Think.GB)) Say("      " + v.Level + ": " + v.Title + " | " + v.Text);
-            foreach (var p in Think.Places(facts)) Say("      place: " + p.Name + " on " + p.Disk.name + ", " + Think.Size(p.Least) + " to " + Think.Size(p.Room));
+            foreach (var p in Think.Places(facts)) Say("      place: " + p.Name + " on " + p.Disk.name + ", " + Think.Size(p.Least) + " to " + Think.Size(p.Room) + (p.Later > 0 ? ", " + Think.Size(p.Later) + " of it from the installer" : ""));
             Say("      in front of it: " + RealPc.Person + ", keyboard " + RealPc.Keyboard);
             Ok("there is a place for Stipple", Think.Places(facts).Count > 0); Ok("nothing is there yet", work.Where(facts) == Here.Nothing);
             string said; Ok("the download gets along with connections that go quiet or only trickle", Quiet.Survived(out said), said);
@@ -102,7 +103,7 @@ namespace Stipple
             }
 
             // everything up to the restart
-            var place = Think.Places(facts)[which]; var name = place.Name; var wanted = place.Least + (place.Room - place.Least) / 2; var steps = ""; work.Progress = (step, part) => { if (!steps.EndsWith(step.ToString())) { steps += step; Say("      step " + step); } };
+            var place = Think.Places(facts)[which]; var name = place.Name; var wanted = place.Least + (place.Now - place.Least) / 2; var steps = ""; work.Progress = (step, part) => { if (!steps.EndsWith(step.ToString())) { steps += step; Say("      step " + step); } };
             work.Prepare(facts, place, wanted, new Answers { language = "de_DE.UTF-8", keyboard = "de", timezone = "Europe/Berlin", name = "alex", full = "Alex Müller", password = Crypt.Scramble("stipple") }, images); RealPc.Me = File.ReadAllBytes(System.Reflection.Assembly.GetExecutingAssembly().Location); RealPc.Stay();
             facts = Look(); var notes = work.Notes; var mine = facts.disks.SelectMany(d => d.parts).Single(p => p.guid == notes.installer); Ok("steps", steps == "012", steps); Ok("ready", work.Where(facts) == Here.Ready); Ok("the installer's partition", mine.fs == "FAT32" && mine.label == "STIPPLE" && mine.letter == "" && mine.path != "", mine.fs + " " + mine.label + " '" + mine.letter + "' " + Think.Size(mine.size) + " " + mine.path);
             Ok("the room", notes.end - notes.from >= wanted - Think.MB * 2, Think.Size(notes.end - notes.from) + " of " + Think.Size(wanted));

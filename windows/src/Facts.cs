@@ -56,14 +56,16 @@ namespace Stipple
     public enum Level { Good, Note, Stop }
     public sealed class Verdict { public Level Level; public string Glyph, Title, Text; }
 
-    /// <summary>A stretch of a disk that Stipple could live in: what is empty there, plus what the drive in front of it can give.</summary>
+    /// <summary>A stretch of a disk that Stipple could live in: what is empty there, plus what the drive in front of it can give.
+    /// Windows can't move all of its own files while it runs, so it often gives far less than what is free. The rest comes later: the installer takes it, before it starts with its own work.</summary>
     public sealed class Place
     {
         public Disk Disk;
         public Part From;                                                    // the drive that gets smaller, or null
-        public long Start, End, Give, Least;
+        public long Start, End, Give, Later, Least;                          // Give: from Windows, now. Later: from the installer
         public long Empty { get { return Math.Max(0, End - Start); } }
-        public long Room { get { return Empty + Give; } }
+        public long Now { get { return Empty + Give; } }
+        public long Room { get { return Now + Later; } }
         public string Name { get { return From == null ? "Empty room" : From.letter == "" ? "Windows" : From.label == "" ? "Drive " + From.letter + ":" : From.label + " (" + From.letter + ":)"; } }
     }
 
@@ -72,7 +74,10 @@ namespace Stipple
     {
         [DataMember] public string disk = "", map = "", part = "";
         [DataMember] public long shrink, to, from, at, installer;            // the drive's new size; then the new room starts at "from", and the installer lies at "at"
+        [DataMember] public long final;                                      // where the room starts in the end. Before "from": the installer has to make the drive even smaller
+        [DataMember] public bool enough;                                     // what Windows makes is enough for Stipple, even if the rest can't be had
         public long Freed { get { return at - from; } }
+        public bool More { get { return final < from; } }
     }
 
     public static class Think
@@ -105,8 +110,9 @@ namespace Stipple
         /// <summary>The drive with the most room for the download, or null when none has enough.</summary>
         public static Part Store(Facts facts, long size) { return facts.disks.Where(d => !Same(d.bus, "USB") && d.ok).SelectMany(d => d.parts).Where(p => p.letter != "" && Same(p.fs, "NTFS") && p.locked != 3 && p.free > size + 5 * GB).OrderByDescending(p => p.free).FirstOrDefault(); }
 
-        /// <summary>Everywhere Stipple could go, the best first. "store" is a drive that gets fuller by "size" before that. Until the download is there, Windows may fill its drives a little, too: a place that only just fits would be gone then.</summary>
-        public static List<Place> Places(Facts facts, Part store = null, long size = 0)
+        /// <summary>Everywhere Stipple could go, the best first. "store" is the drive for the download of this size: it lies there while Windows makes room, and is deleted after that ("there": it is there already).
+        /// Until the download is there, Windows may fill its drives a little, too: a place that only just fits would be gone then.</summary>
+        public static List<Place> Places(Facts facts, Part store = null, long size = 0, bool there = false)
         {
             var found = new List<Place>();
             foreach (var disk in facts.disks.Where(Usable))
@@ -120,8 +126,10 @@ namespace Stipple
                     {
                         // Windows needs some air: for its updates on its own drive, a little on others. And it can rarely reach the smallest size it promises.
                         var air = disk.system && Same(before.letter, "C") ? 20 * GB : 5 * GB; var more = store != null && Same(store.guid, before.guid) ? size : 0;
-                        place.Give = Math.Max(0, Down(Math.Min(before.size - before.min - GB, before.free - air) - more));
-                        if (place.Give > 0) place.From = before;
+                        place.Give = Math.Max(0, Down(Math.Min(before.size - before.min - GB, before.free - air) - (there ? 0 : more)));
+                        // everything else down to that air. Only Windows can read a drive that BitLocker has locked. And the installer needs a place to start from
+                        if (before.locked == 0 && place.Now >= Installer(size) + 2 * GB) place.Later = Math.Max(0, Down(before.free + (there ? more : 0) - air) - place.Give);
+                        if (place.Give + place.Later > 0) place.From = before;
                     }
                     here.Add(place);
                 }
@@ -131,10 +139,18 @@ namespace Stipple
                     var other = here.Where(p => p != place).Select(p => p.Empty).DefaultIfEmpty(0).Max();
                     place.Least = Math.Max(Smallest, Math.Max(place.Empty, other > 0 ? Up(other + GB) : 0));
                     if (place.Empty < MB * 8 && place.Give == 0) continue;
-                    if (place.Room >= place.Least + (store != null && place.Empty < place.Least ? 3 * GB : 0)) found.Add(place);
+                    if (place.Room >= place.Least + (store != null && !there && place.Empty < place.Least ? 3 * GB : 0)) found.Add(place);
                 }
             }
             return found.OrderByDescending(p => p.Disk.system).ThenByDescending(p => p.Room).ToList();
+        }
+
+        /// <summary>How much there would be without BitLocker, or 0 when that makes no difference. Nobody but Windows can read a locked drive, so there is only what Windows can give.</summary>
+        public static long Shut(Facts facts, long size = 0, Place place = null)
+        {
+            var locks = facts.disks.SelectMany(d => d.parts).Where(p => (p.locked == 1 || p.locked == 2) && (place == null || place.From == p)).Select(p => new { part = p, was = p.locked }).ToList(); if (locks.Count == 0) return 0;
+            try { foreach (var l in locks) l.part.locked = 0; var open = Places(facts, Store(facts, size), size).Where(p => locks.Any(l => l.part == p.From) && p.Later > 3 * GB).ToList(); return open.Count == 0 ? 0 : open.Max(p => p.Room); }
+            finally { foreach (var l in locks) l.part.locked = l.was; }
         }
 
         static long Down(long n) { return n / MB * MB; }
@@ -147,15 +163,15 @@ namespace Stipple
         public static Plan Make(Place place, long wanted, long installer)
         {
             wanted = Math.Max(place.Least, Math.Min(place.Room, wanted));
-            var plan = new Plan { disk = place.Disk.guid, map = place.Disk.Map, installer = installer, from = place.Start };
+            var plan = new Plan { disk = place.Disk.guid, map = place.Disk.Map, installer = installer, from = place.Start, final = place.Start };
             if (place.From != null && wanted > place.Empty)
             {
-                plan.from = Math.Max(Down(place.End - wanted), Up(place.From.End - place.Give));
-                plan.part = place.From.guid; plan.to = plan.from - place.From.offset; plan.shrink = place.From.size - plan.to;
-                if (plan.shrink <= 0) { plan.part = ""; plan.shrink = plan.to = 0; plan.from = place.Start; }
+                plan.final = Math.Max(Down(place.End - wanted), Up(place.From.End - place.Give - place.Later)); plan.from = Math.Max(plan.final, Up(place.From.End - place.Give));
+                plan.part = place.From.guid; plan.to = plan.from - place.From.offset; plan.shrink = Math.Max(0, place.From.size - plan.to);
+                if (plan.shrink == 0 && !plan.More) { plan.part = ""; plan.to = 0; plan.from = plan.final = place.Start; }
             }
-            plan.at = Down(place.End - installer);
-            if (plan.Freed < 40 * GB) throw new InvalidOperationException("There is not enough room for Stipple.");
+            plan.at = Down(place.End - installer); plan.enough = plan.Freed >= 40 * GB && (!plan.More || plan.at + installer - plan.from >= place.Least - 2 * MB);
+            if (plan.at - plan.final < 40 * GB || plan.Freed < 0) throw new InvalidOperationException("There is not enough room for Stipple.");
             return plan;
         }
 
@@ -205,7 +221,8 @@ namespace Stipple
             else
             {
                 var why = windows == null ? "" : windows.parts.Select(p => p.why ?? "").FirstOrDefault(w => w != "") ?? "";
-                say(Level.Stop, "folder", "Not enough room", "Stipple needs at least " + Size(Smallest) + ". Delete or move some big files, empty the bin, restart, and check again." + (why == "" ? "" : " Windows says: " + why));
+                if (Shut(f, download) > 0) say(Level.Stop, "folder", "BitLocker keeps the room", "Turn BitLocker off for this drive in Windows, wait until that is done, and check again. Then there are up to " + Size(Shut(f, download)) + ".");
+                else say(Level.Stop, "folder", "Not enough room", "Stipple needs at least " + Size(Smallest) + ". Delete or move some big files, empty the bin, restart, and check again." + (why == "" ? "" : " Windows says: " + why));
             }
 
             var busy = f.disks.SelectMany(d => d.parts).FirstOrDefault(p => p.locked == 3);

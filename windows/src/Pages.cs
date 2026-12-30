@@ -136,6 +136,7 @@ namespace Stipple
             var share = page.Put(new Share { All = whole, Used = files, Least = place.Least, Most = place.Room }, 20, 142, 880, 58, box); var legend = page.Put(new Legend(), 32, 214, 860, 22, box); page.Put(new Words("Move the red point, or use the arrow keys. This can't be changed easily later.", 12.5, Style.Faint), 32, 252, 860, 20, box);
             Action show = () => { wanted = share.Given; var games = (wanted - 45 * Think.GB) / (90 * Think.GB); number.Say(Think.Size(wanted)); note.Change(games >= 2 ? "Enough for the system and about " + games + " big games." : games == 1 ? "Enough for the system and one big game." : "Enough for the system and some smaller games."); legend.Set(place.From == null ? null : "Files in " + (place.From.letter == "" ? "Windows" : place.From.letter + ":"), files, whole - files - wanted, wanted); };
             share.Changed += show; share.Given = wanted; show();
+            var shut = Think.Shut(facts, Size, place); if (shut > 0) page.Put(new Row("lock", "BitLocker locks this drive, so there is only what Windows gives", "For up to " + Think.Size(shut) + ": turn BitLocker off in Windows, wait until that is done, and open this again."), 40, y + 312, 920, 62);
             page.Next = page.Button("Next", "red", "arrow-right", You); page.Back = page.Button("Back", "plain", "", Check); window.Show(page); share.Select();
         }
 
@@ -180,13 +181,13 @@ namespace Stipple
 
         void Sum()
         {
-            var page = new Page("LAST LOOK", "This is what happens. Until step 2 nothing on this PC is changed, and everything can be undone.", 5); var from = place.From; var y = 190;
+            var page = new Page("LAST LOOK", "This is what happens. Until step 2 nothing on this PC is changed, and everything can be undone.", 5); var from = place.From; var y = 190; var later = wanted > place.Now;
             foreach (var row in new[]
             {
                 new Row("download", "1.  Download Stipple", Think.Size(Size) + ". You can go on using the PC. It takes as long as your internet needs."),
-                from == null ? new Row("folder", "2.  Use the empty room", Think.Size(wanted) + " on " + place.Disk.name + ".") : new Row("windows", "2.  " + (from.letter == "" ? "Windows' drive" : "Drive " + from.letter + ":") + " gets smaller", "From " + Think.Size(from.size) + " to " + Think.Size(from.size + place.Empty - wanted) + ". None of your files is deleted."),
+                from == null ? new Row("folder", "2.  Use the empty room", Think.Size(wanted) + " on " + place.Disk.name + ".") : new Row("windows", "2.  " + (from.letter == "" ? "Windows' drive" : "Drive " + from.letter + ":") + " gets smaller", "From " + Think.Size(from.size) + " to " + (later ? Think.Size(from.size - place.Give) + " now, and to " + Think.Size(from.size + place.Empty - wanted) + " after the restart, because Windows can't do all of it. No file is deleted." : Think.Size(from.size + place.Empty - wanted) + ". None of your files is deleted.")),
                 new Row("package", "3.  Put the installer there", "In a small part of the new room. Stipple can use it later."),
-                new Row("restart", "4.  Restart", "Stipple installs itself. After that the PC asks at every start: Stipple or Windows.")
+                new Row("restart", "4.  Restart", (later ? "The rest of the room is made, and Stipple installs itself." : "Stipple installs itself.") + " After that the PC asks at every start: Stipple or Windows.")
             }) { page.Put(row, 40, y, 920, 66); y += 74; }
             var tick = page.Put(new Tick("My important files are also saved somewhere else. Changing the size of a drive almost always goes well, but a power cut at the wrong moment can damage it.") { Checked = saved }, 40, y + 14, 900, 56);
             page.Next = page.Button("Start", "red", "arrow-right", () => { saved = true; Begin(); }); page.Next.Enabled = saved; tick.CheckedChanged += delegate { page.Next.Enabled = tick.Checked; }; page.Back = page.Button("Back", "plain", "", () => { if (Locked.Count > 0) Keys(); else You(); }); window.Show(page); if (!saved) tick.Select();
@@ -238,9 +239,10 @@ namespace Stipple
                 var files = Load(steps, store); if (stop) throw new OperationCanceledException();
                 changing = true; window.BeginInvoke((Action)(() => back.Enabled = false)); steps.At(1, -1, "Looking at the disk once more…");
                 // the download made a drive fuller: count again
-                pc.Script("look", "", line => facts = Facts.Read<Facts>(line)); var now = Think.Places(facts).FirstOrDefault(p => p.Disk.guid == place.Disk.guid && (p.From == null ? place.From == null : place.From != null && p.From.guid == place.From.guid)); if (now == null) throw new Trouble("There is not enough room any more. Nothing was changed.");
+                pc.Script("look", "", line => facts = Facts.Read<Facts>(line)); var now = Think.Places(facts, store, Size, true).FirstOrDefault(p => p.Disk.guid == place.Disk.guid && (p.From == null ? place.From == null : place.From != null && p.From.guid == place.From.guid)); if (now == null) throw new Trouble("There is not enough room any more. Nothing was changed.");
                 work.Progress = (step, part) => steps.At(step + 1, step == 1 ? part : -1, step == 0 ? "Windows makes room. This can take some minutes…" : step == 1 ? Math.Round(part * 100) + " %" : "Almost done…");
                 work.Prepare(facts, now, wanted, answers, files); if (pc is RealPc) Nice(RealPc.Stay); Nice(() => Directory.Delete(Folder(store), true));
+                Nice(() => pc.Script("look", "", line => facts = Facts.Read<Facts>(line)));             // how it is now, for the last page and for the way back
             }, () => { Free(); password = ""; Ready(); }, e => { Free(); if (e is OperationCanceledException) Check(); else Failed(e); });
         }
 
@@ -248,13 +250,21 @@ namespace Stipple
 
         void Ready()
         {
-            var page = new Page("READY", "With the next restart, Stipple installs itself and asks nothing. After that, the PC may restart by itself once or twice more.");
+            var no = work.Complaint(facts); if (no != "") { Not(no); return; }
+            var page = new Page("READY", "With the next restart, Stipple " + (work.Rest(facts) > 0 ? "makes the rest of its room and installs itself. You see how far it is." : "installs itself and asks nothing.") + " After that, the PC may restart by itself once or twice more.");
             // the blue screen comes with Secure Boot and without it. Once the PC knows the key, Secure Boot can be turned on at any time
             var box = page.Put(new Box(), 40, 184, 920, 274); page.Put(new Caps("Take a photo of this page"), 32, 26, 500, 18, box); page.Put(new Words("Once, a blue screen asks whether you trust Stipple. It speaks English and waits for you. Choose these, one after the other.", 13.5, Style.Dim), 32, 50, 850, 22, box); var n = 0;
             foreach (var step in new[] { "Enroll MOK", "Continue", "Yes", "universalblue", "Reboot" }) { int column = n % 3, line = n / 3; page.Put(new Numbered(n + 1, step, n == 3 ? "type this password, it stays invisible" : "arrow keys, then Enter"), 32 + column * 288, 92 + line * 84, 276, 74, box); n++; }
             page.Put(new Row("windows", "If Windows starts instead", "Open “Stipple” in the start menu again, or press F8, F11 or F12 right after switching on and choose “Install Stipple OS”."), 40, 470, 920, 62);
             page.Put(new Row("monitor", "If nothing changes on the screen for 20 minutes (before that, it may still be installing)", "Switch the PC off and on. In Windows, open “Stipple” again and restart. Then choose the line with “simple picture”."), 40, 540, 920, 62);
             page.Next = page.Button("Restart and install", "red", "restart", () => Then(work.Install)); page.Button("Later", "plain", "", window.Close); page.Button("Undo everything", "plain", "undo", () => Remove(Here.Ready), true); window.Show(page);
+        }
+
+        /// <summary>The installer went back to Windows, because it could not make the rest of the room and there was too little without it.</summary>
+        void Not(string why)
+        {
+            var page = new Page("NO ROOM YET", "The installer could not make the rest of the room, so it stopped. Your files are where they were."); page.Put(new Row("info", "It said", why), 40, 196, 920, 66);
+            page.Next = page.Button("Restart and try again", "red", "restart", () => Then(work.Install)); page.Button("Later", "plain", "", window.Close); page.Button("Undo everything", "plain", "undo", () => Remove(Here.Ready), true); window.Show(page);
         }
 
         void Then(Action act) { window.Slow(act, delegate { }, Failed); }
@@ -273,7 +283,7 @@ namespace Stipple
 
         void Remove(Here here)
         {
-            var notes = work.Notes; var room = Think.Size(notes.end - notes.from); var whole = here == Here.Installed || work.Lives(facts); var page = new Page(whole ? "REMOVE STIPPLE?" : "TAKE IT BACK?", whole ? "Windows gets its room back, and the PC starts only Windows again." : "The installer goes away, and Windows gets its room back.");
+            var room = Think.Size(work.Made(facts)); var whole = here == Here.Installed || work.Lives(facts); var page = new Page(whole ? "REMOVE STIPPLE?" : "TAKE IT BACK?", whole ? "Windows gets its room back, and the PC starts only Windows again." : "The installer goes away, and Windows gets its room back.");
             if (whole) { page.Put(new Row("trash", "Everything in Stipple is deleted", "Its games, its files and its settings. Copy what you want to keep first."), 40, 184, 920, 66); page.Put(new Row("windows", room + " go back to Windows", "Your files in Windows stay as they are."), 40, 258, 920, 66); } else page.Put(new Row("windows", room + " go back to Windows", "Your files in Windows stay as they are."), 40, 184, 920, 66);
             page.Next = page.Button(whole ? "Remove Stipple" : "Undo everything", "red", whole ? "trash" : "undo", () =>
             {

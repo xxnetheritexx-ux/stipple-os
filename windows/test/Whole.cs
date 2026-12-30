@@ -30,6 +30,7 @@ sealed class PretendPc : Pc
         var f = folders[part.guid] = Path.Combine(Root, "drive-" + part.guid.Trim('{', '}')); Directory.CreateDirectory(f); if (Fail == "copy") { Fail = null; File.WriteAllText(Path.Combine(f, "images"), "in the way"); } return f;
     }
     public override string Volume(string guid) => folders.TryGetValue(guid, out var f) ? f : "/nowhere";
+    public override string Text(string file) => File.ReadAllText(Test.Find("../system_files/usr/lib/stipple/stipple/" + file));
     public override void Restart() => Restarts++;
     public string Files(string folder) => string.Join("\n", Directory.GetFiles(Path.Combine(Root, folder), "*", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).Select(f => Path.GetRelativePath(Root, f) + "=" + File.ReadAllText(f)));
     public string Order => string.Join(",", Entry.Order(Get("BootOrder")));
@@ -60,11 +61,11 @@ static class Whole
         work.Install(); True("installs", pc.Restarts == 1 && Entry.Order(pc.List["BootNext"]).Single() == 2 && Scripts.Log.EndsWith("set RealTimeIsUniversal 1; suspend C: 1"));
 
         // Linux installs itself: two partitions, its start files next to Windows' ones, its line in front
-        void Linux(bool ownStart, bool finished = true)
+        void Linux(bool ownStart, bool finished = true, long size = 100000)
         {
             var s = Scripts.State; var parts = s["disks"]![0]!["Parts"]!.AsArray(); var at = notes.from;
             if (ownStart) { parts.Add(Scripts.Part(8, at, 600 * Think.MB, "{C12A7328-F81F-11D2-BA4B-00A0C93EC93B}", "FAT32")); parts[^1]!["IsSystem"] = false; at += 600 * Think.MB; }
-            parts.Add(Scripts.Part(6, at, 2048 * Think.MB, "{BC13C2FF-59E6-4262-A352-B275FD6F7172}")); parts.Add(Scripts.Part(7, at + 2048 * Think.MB, 100000 * Think.MB, "{0FC63DAF-8483-4772-8E79-3D69D8477DE4}")); File.WriteAllText(Scripts.state, s.ToJsonString()); facts = Scripts.Look(); if (!finished) return;
+            parts.Add(Scripts.Part(6, at, 2048 * Think.MB, "{BC13C2FF-59E6-4262-A352-B275FD6F7172}")); parts.Add(Scripts.Part(7, at + 2048 * Think.MB, size * Think.MB, "{0FC63DAF-8483-4772-8E79-3D69D8477DE4}")); File.WriteAllText(Scripts.state, s.ToJsonString()); facts = Scripts.Look(); if (!finished) return;
             if (!ownStart) { var fedora = Path.Combine(pc.Root, "esp/EFI/fedora"); Directory.CreateDirectory(fedora); File.WriteAllText(Path.Combine(fedora, "shimx64.efi"), "shim"); foreach (var n in new[] { "BOOTX64.EFI", "fbx64.efi" }) File.WriteAllText(Path.Combine(pc.Root, "esp/EFI/BOOT", n), "shim"); }
             pc.List["Boot0003"] = new Entry { Name = "Fedora", File = @"\EFI\fedora\shimx64.efi", Partition = ownStart ? 8 : 1, Id = new Guid(ownStart ? "aaaaaaaa-0000-0000-0000-000000000008" : "aaaaaaaa-0000-0000-0000-000000000001") }.ToBytes(); pc.List["BootOrder"] = Entry.Order(new ushort[] { 3, 0, 1, 2 }); pc.List.Remove("BootNext"); File.WriteAllText(Path.Combine(pc.Volume(notes.installer), "stipple/done"), "");
         }
@@ -78,6 +79,18 @@ static class Whole
 
         void More()
         {
+        // Windows can't give everything: the installer gets one more step, in front of its own. Then Windows' drive is as small as the person wanted it, and Linux moves in
+        void Tough(long gives) { New(); var s = Scripts.State; var c = s["disks"]![0]!["Parts"]![2]!; c["Min"] = (long)c["Size"]! - gives; File.WriteAllText(Scripts.state, s.ToJsonString()); facts = Scripts.Look(); map = facts.disks[0].Map; }
+        Tough(98 * Think.GB); Prepare(); notes = work.Notes; facts = Scripts.Look(); var room = pc.Volume(notes.installer); var told = JsonNode.Parse(File.ReadAllText(Path.Combine(room, "stipple/answers.json")))!; var win = facts.disks[0].parts[2]; var steps = File.ReadAllText(Path.Combine(room, "osbuild.ks"));
+        same("ready, with a rest", $"{work.Where(facts)} {Think.Size(work.Rest(facts))} {Think.Size(work.Made(facts))}", "Ready 103 GB 97 GB"); True("the installer knows the drive", "{" + told["windows"] + "}" == win.guid && win.offset + (long)told["size"]! == notes.from && (bool)told["enough"]! && (long)told["freed"]! < 97 * Think.GB && (long)told["freed"]! > 80 * Think.GB);
+        True("its first step is ours, the others stay", steps.StartsWith("# Added by Stipple Setup.\n%pre --interpreter=/usr/bin/python3") && steps.Contains("def smaller(") && steps.TrimEnd().EndsWith("%end\n\nthis is osbuild.ks") && steps.Split("\n%end").Length == 3 && !steps.Contains('\r')); same("no complaint", work.Complaint(facts), "");
+        { var s = Scripts.State; var c = s["disks"]![0]!["Parts"]![2]!; c["Size"] = told["size"]!.DeepClone(); File.WriteAllText(Scripts.state, s.ToJsonString()); } Linux(false); same("installed there", $"{work.Where(facts)} {Think.Size(work.Rest(facts))} {Think.Size(work.Made(facts))}", "Installed 0 MB 200 GB"); work.Remove(facts); same("Windows gets all of it back", Scripts.Look().disks[0].Map + pc.Everything, map + before);
+        // it was not possible there: Linux has only what Windows gave
+        Tough(98 * Think.GB); Prepare(); notes = work.Notes; { var from = notes.from; notes.from = Scripts.Look().disks[0].parts[2].End; Linux(false, false, 60000); notes.from = from; } same("a smaller room", Think.Size(work.Made(facts)), "97 GB"); work.Remove(facts); same("goes back as well", Scripts.Look().disks[0].Map, map);
+        // and when there is too little without it, the installer gives up and leaves a note
+        Tough(20 * Think.GB); Prepare(); notes = work.Notes; facts = Scripts.Look(); told = JsonNode.Parse(File.ReadAllText(Path.Combine(pc.Volume(notes.installer), "stipple/answers.json")))!; True("everything or nothing", told["enough"] == null && (long)told["freed"]! > 190 * Think.GB); File.WriteAllText(Path.Combine(pc.Volume(notes.installer), "stipple/room.txt"), "Windows is only asleep.\n"); same("the note", $"{work.Where(facts)} {work.Complaint(facts)}", "Ready Windows is only asleep."); work.Remove(facts); same("back", Scripts.Look().disks[0].Map + pc.Everything, map + before);
+        New(); Prepare(); True("nothing of that when Windows can do it", File.ReadAllText(Path.Combine(pc.Volume(work.Notes.installer), "osbuild.ks")).Trim() == "this is osbuild.ks" && !File.ReadAllText(Path.Combine(pc.Volume(work.Notes.installer), "stipple/answers.json")).Contains("\"size\"") && work.Rest(Scripts.Look()) == 0); work.Remove(Scripts.Look());
+
         // the PC forgot the line of the installer before it was used
         New(); Prepare(); pc.List.Remove("Boot0002"); pc.List["BootOrder"] = Entry.Order(new ushort[] { 0, 1 }); work.Install(); True("the installer is found again", pc.Restarts == 1 && Entry.Order(pc.List["BootNext"]).Single() == 2 && Entry.Parse(pc.List["Boot0002"]).Name == Work.Name); pc.List.Remove("Boot0002"); pc.List["BootOrder"] = Entry.Order(new ushort[] { 0, 1 }); Directory.Delete(Path.Combine(pc.Root, "esp/EFI/StippleSetup"), true); True("or says what to do", Said(work.Install).StartsWith("The start files of the installer are gone")); pc.List.Remove("BootNext"); work.Remove(Scripts.Look()); same("and is taken away", pc.Everything, before);
 
@@ -113,8 +126,9 @@ static class Whole
     }
 
     /// <summary>rehearse IMAGE FOLDER: does the work on a pretend PC and leaves everything for tests/bench/install.py, which makes a virtual PC of it.
-    /// IMAGE can also be OWNER/REPO: then the installer comes from there, the way everybody gets it. A third word chooses the other one: stipple-gtx.</summary>
-    public static int Rehearse(string image, string to, string name)
+    /// IMAGE can also be OWNER/REPO: then the installer comes from there, the way everybody gets it. A third word chooses the other one: stipple-gtx.
+    /// And a fourth: "stuck", Windows can't give everything, and the installer has to make the rest of the room. "little": Windows gives so little that everything depends on the installer.</summary>
+    public static int Rehearse(string image, string to, string name, string room)
     {
         var images = new[] { image };
         if (!File.Exists(image))
@@ -123,7 +137,8 @@ static class Whole
             var begin = DateTime.UtcNow; var load = new Download(home, to + ".download"); long last = 0; load.Progress = (n, gone) => { if (gone || n - last >= 1000000000) { last = n; Console.WriteLine($"{Think.Size(n)} after {(DateTime.UtcNow - begin).TotalSeconds:0} s{(gone ? ", and a new connection" : "")}"); } };
             images = load.Get(all).ToArray(); Console.WriteLine($"here after {(DateTime.UtcNow - begin).TotalSeconds:0} s, and all checksums are right");
         }
-        Scripts.Fresh("", 1, 100000, 5, 8); var pc = new PretendPc(to); var work = new Work(pc); var facts = Scripts.Look(); var place = Think.Places(facts)[0]; Console.WriteLine($"{place.Name}: {Think.Size(place.Least)} to {Think.Size(place.Room)}");
+        Scripts.Fresh("", room == "" ? 1 : 0, 100000, 5, room == "stuck" ? 34 : room == "little" ? 76 : 8); if (room != "") { var s = Scripts.State; s["disks"]![0]!["Stuck"] = true; File.WriteAllText(Scripts.state, s.ToJsonString()); }
+        var pc = new PretendPc(to); var work = new Work(pc); var facts = Scripts.Look(); var place = Think.Places(facts)[0]; Console.WriteLine($"{place.Name}: {Think.Size(place.Least)} to {Think.Size(place.Room)}, {Think.Size(place.Now)} of it from Windows");
         work.Prepare(facts, place, place.Room, new Answers { language = "de_DE.UTF-8", keyboard = "de", timezone = "Europe/Berlin", name = "alex", full = "Alex Müller", password = Crypt.Scramble("stipple") }, images); work.Install();
         File.Copy(Scripts.state, Path.Combine(to, "state.json"), true); File.WriteAllText(Path.Combine(to, "notes.json"), pc.Notes);
         File.WriteAllText(Path.Combine(to, "vars.json"), new JsonObject { ["version"] = 2, ["variables"] = new JsonArray(pc.List.Select(v => (JsonNode)new JsonObject { ["name"] = v.Key, ["guid"] = "8be4df61-93ca-11d2-aa0d-00e098032b8c", ["attr"] = 7, ["data"] = Convert.ToHexString(v.Value).ToLower() }).ToArray()) }.ToJsonString());
